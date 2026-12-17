@@ -28,8 +28,11 @@ function parseList(html) {
   const total = totalMatch ? parseInt(totalMatch[1].replace(/,/g, ''), 10) : null;
 
   const items = [];
-  $('tr[role="row"]').each((_, tr) => {
-    const info = $(tr).find('td[headers="itemInfo"]');
+  // El atributo role="row" lo añade JavaScript en el navegador; aquí buscamos las filas por su enlace.
+  const rows = new Set();
+  $('.novisit a[href*="lcn="]').each((_, a) => { const tr = $(a).closest('tr').get(0); if (tr) rows.add(tr); });
+  [...rows].forEach((tr) => {
+    const info = $(tr).find('td').has('.novisit').first();
     if (!info.length) return;
     const link = info.find('.novisit a').first();
     const href = link.attr('href');
@@ -60,7 +63,7 @@ function parseList(html) {
       const k = Object.keys(fields).find((x) => re.test(x));
       return k ? clean(fields[k].text()) : null;
     };
-    const img = $(tr).find('td[headers="itemPic"] img').attr('src') || null;
+    const img = $(tr).find('img[src*="/images/"]').not('[src*="bidding"]').last().attr('src') || null;
     const location = (get(/^location/i) || '').replace(/,\s*/g, ', ') || null;
 
     items.push({
