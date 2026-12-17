@@ -20,6 +20,8 @@ test('GCSurplus: lee artículos, precio, cierre y total', () => {
   assert.strictEqual(f150.price, 12500);
   assert.match(f150.priceLabel, /mínima/);
   assert.strictEqual(f150.location, 'Regina, SK');
+  assert.match(f150.url, /^https:\/\/gcsurplus\.ca\/mn-eng\.cfm\?.*lcn=783632/);
+  assert.match(f150.image, /^https:\/\/gcsurplus\.ca\/ic-ci\//);
   const cred = items.find((i) => i.extId === '783346');
   assert.strictEqual(cred.closesAt, '2026-12-17T19:42:00.000Z'); // 2:42 p.m. hora del Este
   assert.strictEqual(cred.price, 17);

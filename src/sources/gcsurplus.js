@@ -6,6 +6,8 @@ const { parseGcDate, parseMoney, sleep, fetchText } = require('../util');
 const ID = 'gcsurplus';
 const NAME = 'GCSurplus (Gobierno de Canadá)';
 const BASE = 'https://gcsurplus.ca/mn-eng.cfm';
+// En el HTML del servidor los enlaces e imágenes son relativos: los convertimos en absolutos.
+const abs = (u) => (u ? new URL(u.replace(/&amp;/g, '&'), 'https://gcsurplus.ca/').toString() : null);
 const PER_PAGE = 25;
 
 function listUrl(start) {
@@ -70,8 +72,8 @@ function parseList(html) {
       source: ID,
       extId: lcn,
       title,
-      url: href.replace(/&amp;/g, '&'),
-      image: img,
+      url: abs(href),
+      image: abs(img),
       location,
       category: get(/^commodity/i),
       price,
