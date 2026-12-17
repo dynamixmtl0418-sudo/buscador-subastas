@@ -1,6 +1,17 @@
 const path = require('path');
 const fs = require('fs');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
+
+// Pequeño envoltorio para tener la misma interfaz que usábamos (pragma y transaction).
+class Database extends DatabaseSync {
+  pragma(sql) { this.exec(`PRAGMA ${sql}`); }
+  transaction(fn) {
+    return (...args) => {
+      this.exec('BEGIN');
+      try { const r = fn(...args); this.exec('COMMIT'); return r; } catch (e) { this.exec('ROLLBACK'); throw e; }
+    };
+  }
+}
 
 function openDb(file = process.env.DB_PATH || path.join(__dirname, '..', 'data', 'subasta.db')) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
