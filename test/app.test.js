@@ -87,3 +87,22 @@ test('API: búsqueda ordenada, favoritos y búsquedas guardadas', async () => {
     assert.match(page, /Buscador de subastas/);
   } finally { srv.close(); }
 });
+
+test('acceso con contraseña: página de inicio y cookie', async () => {
+  process.env.APP_PASSWORD = 'Secreto123';
+  const app = createApp(openDb(':memory:'));
+  delete process.env.APP_PASSWORD;
+  const srv = app.listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    let r = await fetch(`${base}/`, { redirect: 'manual' });
+    assert.strictEqual(r.headers.get('location'), '/login');
+    r = await fetch(`${base}/login`, { method: 'POST', body: new URLSearchParams({ password: 'malo' }), redirect: 'manual' });
+    assert.strictEqual(r.status, 401);
+    r = await fetch(`${base}/login`, { method: 'POST', body: new URLSearchParams({ password: ' Secreto123 ' }), redirect: 'manual' });
+    assert.strictEqual(r.status, 302);
+    const cookie = r.headers.get('set-cookie').split(';')[0];
+    r = await fetch(`${base}/api/status`, { headers: { cookie } });
+    assert.strictEqual(r.status, 200);
+  } finally { srv.close(); }
+});

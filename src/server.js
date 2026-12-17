@@ -10,13 +10,34 @@ function createApp(db) {
   app.use(express.json());
 
   // Contraseña opcional (recomendada si la app se publica en internet).
+  // Página de acceso propia con cookie: más fácil que la ventana del navegador.
   if (process.env.APP_PASSWORD) {
+    const crypto = require('crypto');
+    const expected = process.env.APP_PASSWORD.trim();
+    const token = crypto.createHmac('sha256', expected).update('subasta-sesion').digest('hex');
+    const hasCookie = (req) => (req.headers.cookie || '').split(';').some((c) => c.trim() === `sesion=${token}`);
+    const loginPage = (error) => `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1"><title>Entrar — Subastas</title>
+      <style>body{font:16px system-ui,sans-serif;background:#f6f7f9;display:grid;place-items:center;min-height:100vh;margin:0}
+      form{background:#fff;padding:28px;border-radius:12px;border:1px solid #e4e7ec;width:min(340px,90vw)}
+      input,button{width:100%;padding:10px;font:inherit;border-radius:8px;border:1px solid #d0d5dd;box-sizing:border-box;margin-top:10px}
+      button{background:#1d4ed8;color:#fff;border:none;cursor:pointer}.err{color:#b42318;margin-top:10px}</style></head>
+      <body><form method="post" action="/login"><h2 style="margin:0">🔨 Buscador de subastas</h2>
+      <input type="password" name="password" placeholder="Contraseña" autofocus autocomplete="current-password">
+      <button>Entrar</button>${error ? '<div class="err">Contraseña incorrecta. Inténtalo de nuevo.</div>' : ''}</form></body></html>`;
+    app.get('/login', (req, res) => res.send(loginPage(false)));
+    app.post('/login', express.urlencoded({ extended: false }), (req, res) => {
+      const given = String((req.body && req.body.password) || '').trim();
+      if (given === expected) {
+        res.set('Set-Cookie', `sesion=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 365}${req.secure || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`);
+        return res.redirect('/');
+      }
+      res.status(401).send(loginPage(true));
+    });
     app.use((req, res, next) => {
-      const h = req.headers.authorization || '';
-      const [, b64] = h.split(' ');
-      const pass = b64 ? Buffer.from(b64, 'base64').toString().split(':').slice(1).join(':') : '';
-      if (pass === process.env.APP_PASSWORD) return next();
-      res.set('WWW-Authenticate', 'Basic realm="Subastas"').status(401).send('Contraseña requerida');
+      if (hasCookie(req)) return next();
+      if (req.path.startsWith('/api/')) return res.status(401).json({ error: 'Inicia sesión' });
+      res.redirect('/login');
     });
   }
 
