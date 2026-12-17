@@ -108,3 +108,20 @@ test('acceso con contraseña: página de inicio y cookie', async () => {
     assert.strictEqual(r.status, 200);
   } finally { srv.close(); }
 });
+
+test('filtro por ciudad', async () => {
+  const db = openDb(':memory:');
+  const t = new Date(Date.now() + 5 * 3600e3).toISOString();
+  storeItems(db, 'gcsurplus', [
+    { ...item('x', 1, t, 'Ford Explorer'), location: 'Ottawa, ON' },
+    { ...item('y', 2, t, 'Ford Explorer'), location: 'Montreal, QC' },
+  ]);
+  const srv = createApp(db).listen(0);
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const cities = await (await fetch(`${base}/api/cities`)).json();
+    assert.deepStrictEqual(cities.map((c) => c.location), ['Montreal, QC', 'Ottawa, ON']);
+    const r = await (await fetch(`${base}/api/search?q=ford&city=${encodeURIComponent('Montreal, QC')}`)).json();
+    assert.deepStrictEqual(r.items.map((i) => i.ext_id), ['y']);
+  } finally { srv.close(); }
+});

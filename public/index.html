@@ -61,6 +61,7 @@
       <option value="price_desc">Precio: mayor a menor</option>
       <option value="new">Más recientes</option>
     </select>
+    <select id="city" title="Ciudad"><option value="">Todas las ciudades</option></select>
     <select id="source" title="Fuente"><option value="">Todas las fuentes</option></select>
     <button class="btn primary">Buscar</button>
     <button class="btn" type="button" id="save">🔔 Avisarme de nuevos</button>
@@ -111,10 +112,11 @@ async function api(url, opts) { const r = await fetch(url, opts); return r.json(
 
 async function doSearch() {
   const q = $('#q').value.trim();
-  const p = new URLSearchParams({ q, sort: $('#sort').value, source: $('#source').value });
+  const p = new URLSearchParams({ q, sort: $('#sort').value, source: $('#source').value, city: $('#city').value });
   history.replaceState(null, '', '?' + p);
   const data = await api('/api/search?' + p);
-  $('#view').innerHTML = `<div class="meta">${data.count} subasta(s) activa(s)${q ? ` para “${esc(q)}”` : ''}${data.count > 300 ? ' — se muestran las primeras 300' : ''}</div>`
+  const city = $('#city').value;
+  $('#view').innerHTML = `<div class="meta">${data.count} subasta(s) activa(s)${q ? ` para “${esc(q)}”` : ''}${city ? ` en ${esc(city)}` : ''}${data.count > 300 ? ' — se muestran las primeras 300' : ''}</div>`
     + (data.items.length ? `<div class="grid">${data.items.map(card).join('')}</div>` : '<div class="empty">No hay resultados. Prueba con otra palabra o guarda la búsqueda para que te avise cuando aparezca algo.</div>');
 }
 
@@ -189,7 +191,21 @@ function render() {
 
 document.querySelectorAll('nav button').forEach((b) => b.onclick = () => setTab(b.dataset.tab));
 $('#f').onsubmit = (e) => { e.preventDefault(); setTab('buscar'); };
-$('#sort').onchange = $('#source').onchange = () => setTab('buscar');
+$('#sort').onchange = $('#source').onchange = $('#city').onchange = () => setTab('buscar');
+
+// Llena el filtro de ciudades, agrupadas por provincia.
+async function loadCities(selected) {
+  const rows = await api('/api/cities');
+  const byProv = {};
+  for (const r of rows) {
+    const prov = (r.location.match(/,\s*([A-Z]{2})$/) || [])[1] || 'Otras';
+    (byProv[prov] = byProv[prov] || []).push(r);
+  }
+  const html = Object.keys(byProv).sort().map((prov) => `<optgroup label="${esc(prov)}">${byProv[prov]
+    .map((r) => `<option value="${esc(r.location)}">${esc(r.location)} (${r.count})</option>`).join('')}</optgroup>`).join('');
+  $('#city').innerHTML = '<option value="">Todas las ciudades</option>' + html;
+  if (selected) $('#city').value = selected;
+}
 $('#save').onclick = async () => {
   const q = $('#q').value.trim();
   if (!q) return alertMsg('Escribe primero lo que buscas.');
@@ -203,6 +219,7 @@ $('#save').onclick = async () => {
   const p = new URLSearchParams(location.search);
   if (p.get('q')) $('#q').value = p.get('q');
   if (p.get('sort')) $('#sort').value = p.get('sort');
+  await loadCities(p.get('city'));
   render(); refreshBadge();
   setInterval(refreshBadge, 60e3);
 })();

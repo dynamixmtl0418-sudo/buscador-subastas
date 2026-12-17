@@ -58,10 +58,11 @@ function createApp(db) {
     const q = String(req.query.q || '');
     const sort = String(req.query.sort || 'closing');
     const source = String(req.query.source || '');
+    const city = String(req.query.city || '');
     const now = new Date().toISOString();
     let rows = db.prepare(`SELECT * FROM items WHERE active=1 AND (closes_at IS NULL OR closes_at > ?)
       ${source ? 'AND source = ?' : ''}`).all(...(source ? [now, source] : [now]));
-    rows = rows.filter((r) => matches(r, q));
+    rows = rows.filter((r) => matches(r, q) && (!city || (r.location || '') === city));
     const cmp = {
       closing: (a, b) => (a.closes_at || '9').localeCompare(b.closes_at || '9'),
       price_asc: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity),
@@ -70,6 +71,14 @@ function createApp(db) {
     }[sort] || ((a, b) => (a.closes_at || '9').localeCompare(b.closes_at || '9'));
     rows.sort(cmp);
     res.json({ count: rows.length, items: withHistoryInfo(rows.slice(0, 300)) });
+  });
+
+  // Ciudades con subastas activas, para el filtro.
+  app.get('/api/cities', (req, res) => {
+    const rows = db.prepare(`SELECT location, COUNT(*) AS count FROM items
+      WHERE active=1 AND location IS NOT NULL AND location <> '' AND (closes_at IS NULL OR closes_at > ?)
+      GROUP BY location ORDER BY location`).all(new Date().toISOString());
+    res.json(rows);
   });
 
   app.get('/api/items/:id', (req, res) => {
