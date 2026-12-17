@@ -1,0 +1,23 @@
+{
+  "name": "buscador-subastas",
+  "version": "1.0.0",
+  "description": "Buscador de subastas en Canadá sin depósito",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "sync": "node -e \"require('./src/sync').syncAll(require('./src/db').openDb())\"",
+    "test": "node --test test/app.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "cheerio": "^1.2.0",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.7"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

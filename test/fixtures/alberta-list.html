@@ -1,0 +1,1094 @@
+<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><title>
+	Alberta Online Auction :: Search Listing
+</title>
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/jquery.countdown.css">
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/site.css">
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/jcarousel-skin-auction.css">
+
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/jquery.min.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/jquery.countdown.min.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/jquery-ui-1.7.3.custom.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/jquery-ui-theme-start/jquery-ui-1.7.3.custom.css">
+
+    <!-- GreyBox Functions -->
+
+    <script type="text/javascript">
+        var GB_SALT = 0;
+        var GB_ROOT_DIR = "/OA/Scripts/greybox/";
+    </script>
+
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS_fx.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/gb_scripts.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/paymentresult/payment.js"></script> 
+
+    <link id="lnkGBSS" href="https://surplus.gov.ab.ca/OA/Scripts/greybox/gb_styles.css" rel="stylesheet" type="text/css">
+
+    <script type="text/javascript">
+        function registerOpen(rUrl)
+        {
+            GB_hide();
+            window.setTimeout("GB_showCenter('Register', '../../RegisterUser.aspx?ReturnURL=" + rUrl + "', 580, 670);", 100)
+            return false;
+        }
+
+        function tocOpen(rUrl, showButtons)
+        {
+            GB_hide();
+            if (showButtons)
+                window.setTimeout("GB_showFullScreen('', '../../TermsAndConditions.aspx?ReturnURL=" + rUrl + "');", 100);
+            else
+                window.setTimeout("GB_showFullScreen('', '../../TermsAndConditions.aspx?v=1&ReturnURL=" + rUrl + "');", 100);
+            return false;
+        }
+        
+        function removeClose()
+        {
+            $("#GB_window").find("table").find("div").first().css("display", "none");
+        }
+
+        function displayWindow(url, windowTitle, height, width)
+        {
+            GB_showCenter(windowTitle, url, height, width); 
+            return false;
+        }
+
+        function GB_NoClose(caption, url, width, height, callback_fn)
+        {
+                    var options = {
+                                    type: 'page',
+                                    width: height,
+                                    height: width,
+                                    caption: caption,
+                                    fullscreen: false,
+                                    show_loading: true,
+                                    center_win: true,
+                                    show_close_img: false,
+                                    callback_fn: callback_fn
+                    }
+
+                    var win = new GB_Window(options);
+                    return win.show(url);
+        }
+
+        $().ready(function() {
+		    $( "#dialogmessage" ).dialog({
+		        title: "Warning",
+			    autoOpen: false,
+			    modal: true,
+			    buttons: {
+				    Ok: function() {
+					    $( this ).dialog( "close" );
+				    }
+			    }
+		    });
+	    });
+
+        var sessionTimeoutWarning = 115;
+        var sessionTimeout = 120;
+        var timeOnPageLoad = new Date();
+ 
+        //For warning
+        setTimeout('SessionWarning()', parseInt(sessionTimeoutWarning) * 60 * 1000);
+        //To redirect to the welcome page
+        setTimeout('RedirectToWelcomePage()',parseInt(sessionTimeout) * 60 * 1000);
+
+        //Session Warning
+        function SessionWarning() {
+            //minutes left for expiry
+            var minutesForExpiry =  (parseInt(sessionTimeout) - 
+				parseInt(sessionTimeoutWarning));
+            var message = "Your session will expire in another " + minutesForExpiry + 
+                        " mins! Please save any data before your session expires.";
+            $("#dialogmessage").html(message); 
+            $("#dialogmessage").dialog('open');
+            //alert(message);
+            var currentTime = new Date();
+            //time for expiry
+            var timeForExpiry = timeOnPageLoad.setMinutes(timeOnPageLoad.getMinutes() 
+				+ parseInt(sessionTimeout)); 
+
+            //Current time is greater than the expiry time
+            if(Date.parse(currentTime) > timeForExpiry)
+            {
+                //alert("Session expired. You will be redirected to welcome page");
+                $("#dialogmessage").html("Session expired. You will be logged out."); 
+                $("#dialogmessage").dialog('open');
+                window.location = "Logout.aspx";
+            }
+        }
+
+        //Session timeout
+        function RedirectToWelcomePage(){
+            //alert("Session expired. You will be redirected to welcome page");
+            $("#dialogmessage").html("Session expired. You will be logged out."); 
+            $("#dialogmessage").dialog('open');
+            window.location = "Logout.aspx";
+        }
+    </script>
+
+    
+    <script type="text/javascript">	
+        $.urlParam = function(name){
+            var results = new RegExp('[\\?&]' + name + '=([^&#]*)').exec(window.location.href);
+            if (results != null)
+                return results[1] || 0;
+            else
+                return null
+        }
+
+        var isClosedAuction = $.urlParam("closedAuction");
+        $(document).ready(function () {  
+            $("#ctl00_body_GridView1 div[id*='pnlCountdown']").each(function() {
+                var obj = $(this).parent().find("img[id*='imgWatermark']");
+                var closingdate = "01/01/1900 12:00:00 PM";
+                 if (obj.css("display") == null || obj.css("display") == "undefined") {
+	                closingdate = $(this).attr("closingdate")
+                }
+                if(closingdate != 'undefined' && closingdate != null)
+                {
+                    $(this).countdown({until: new Date(closingdate.replace(/\-/g,'\/').replace(/[T|Z]/g,' ')), compact: true, description: '', serverTime: new Date('12/17/2026 1:33:16 PM')});
+                }
+            });
+           
+            //Load it initially
+            loadHighBidInfo();
+            
+            if (isClosedAuction == "N") {
+                //Reload every 30 seconds
+                window.setInterval("loadHighBidInfo()", 30000);
+            }
+        });
+            
+        if (isClosedAuction == "N") {
+            window.setInterval(function() {
+                if ($("#ctl00_body_showClosed").is(":checked") == false)
+                {       
+                    $("#ctl00_body_GridView1 div[id*='pnlCountdown']").each(function() {
+	                    var closingdate = $(this).attr("closingdate")
+	                    if(closingdate != 'undefined' && closingdate != null)
+	                    {
+	                        var currdate = new Date()
+	                        var itemcloseddate = new Date(closingdate.replace(/\-/g,'\/').replace(/[T|Z]/g,' '));
+        	                
+	                        if (currdate > itemcloseddate)
+	                        {
+    	                        var tr = $(this).parent().parent().parent();
+	                            tr.hide();
+	                        }
+	                    }
+                    });
+                }
+            }, 5000);
+        }
+        
+        function getAuctionIdsPresentInGridView() {
+            var ids = "";
+            $("#ctl00_body_GridView1 div[id*='pnlBidInfo']").each(function() {
+                   ids += ($(this).attr("auctionid")) + ","; 
+            }); 
+            ids = ids.substring(0, ids.length-1); 
+            return ids;
+        } 
+
+        function loadHighBidInfo() {
+            var nocache = new Date().getTime();
+            if ($("#ctl00_body_showClosed").is(":checked") == true)
+            {
+                isClosedAuction = "Y";
+            }
+            $.ajax({
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                url: "BidInfo.ashx?rand=" + nocache + "&ids=" + getAuctionIdsPresentInGridView() + "&isHighBidOnly=1&includeClosed=" +isClosedAuction,
+                dataType: "json",
+                async: true,
+                cache: false,
+                success: function (json, status) { 
+                    $("#ctl00_body_GridView1 div[id*='pnlBidInfo']").each(function() {
+                        var auctionid = $(this).attr("auctionid")
+                        if(auctionid != 'undefined' && auctionid != null)
+                        {
+                            var curhighbid = $(this).find("span[id*='lblHighBidAmt']");
+                            var curhighuser = $(this).find("span[id*='lblHighBidUser']");
+                            var highBidObj = getObjects(json.vOAHighBidInfo, 'OADetailID', auctionid);
+                            if (highBidObj[0])
+                            {   
+                                if (highBidObj[0].IsHighBid == "1")
+                                {
+                                    var newhighbid = highBidObj[0].BidPrice;
+                                    var newhighuser = highBidObj[0].Bidder.toUpperCase();
+                                    if (curhighbid.html() != newhighbid)
+                                        curhighbid.html(formatCurrency(newhighbid))
+                                    if (curhighuser.html() != newhighuser)
+                                        curhighuser.html(newhighuser)
+                                        
+                                    if (highBidObj[0].IsBuyNow && (newhighbid > highBidObj[0].BuyNowPrice))
+                                    {
+                                        var buyNowPanel = $(this).parent().find("div[id*='pnlBuyNow']");
+                                        buyNowPanel.hide();
+                                    }
+                                }
+                                if ($("#ctl00_body_showClosed").is(":checked") == false)
+                                {
+        	                        if (highBidObj[0].BidType == "BUYNOW" && (isClosedAuction == "N" || isClosedAuction == null))
+                                    {
+	                                    var tr = $(this).parent().parent();
+                                        tr.hide();
+                                    }
+                                }
+	                        }
+	                        else
+	                        {                        
+                                curhighbid.html("-")
+                                curhighuser.html("No Bids Yet!")
+	                        }	                        
+                        }
+                    });
+                }
+            });
+        }
+
+        function formatCurrency(num) {
+            num = num.toString().replace(/\$|\,/g, '');
+            if (isNaN(num)) num = "0";
+            sign = (num == (num = Math.abs(num)));
+            num = Math.floor(num * 100 + 0.50000000001);
+            cents = num % 100;
+            num = Math.floor(num / 100).toString();
+            if (cents < 10) cents = "0" + cents;
+            for (var i = 0; i < Math.floor((num.length - (1 + i)) / 3); i++)
+                num = num.substring(0, num.length - (4 * i + 3)) + ',' + num.substring(num.length - (4 * i + 3));
+            return (((sign) ? '' : '-') + '$' + num + '.' + cents);
+        }
+
+        function getObjects(obj, key, val) {
+            var objects = [];
+            for (var i in obj) {
+                if (!obj.hasOwnProperty(i)) continue;
+                if (typeof obj[i] == 'object') {
+                    objects = objects.concat(getObjects(obj[i], key, val));
+                } else if (i == key && obj[key] == val) {
+                    objects.push(obj);
+                }
+            }
+            return objects;
+        }
+    </script>
+</head>
+<body style="background-image: url(../images/page-bg-top.png); background-position: top center;
+    background-repeat: no-repeat">
+   <div id="dummyFrame" name="dummyFrame" style="visibility:hidden;width:0px;height:0px;z-index:-10;" data-original-tag="iframe"></div> 
+    <form name="aspnetForm" method="post" action="https://surplus.gov.ab.ca/OA/ItemList.aspx?featureItems=Y" id="aspnetForm">
+<div>
+
+
+
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['aspnetForm'];
+if (!theForm) {
+    theForm = document.aspnetForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="https://surplus.gov.ab.ca/WebResource.axd?d=P-HtCDJ7tC6aRkTXSb7mnsD355LzajkvNwyoNBUyTmm3G9Wnhz_FDdyydx5XgOW1692oJk3vFdhphKEWdTGsIhRpEDY1&amp;t=639319860960000000" type="text/javascript"></script>
+
+
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=maJo7VThnc2D7TU1CIc3ZAltERdJfIpHLBAebCx-49EmyIKEY-q2kf_7sXWPR6RkRRWTdKArkuGqsiaG9h0BjuJoqn5iGHlq-pmE9HYL6SuOWcBqNATp5w8cRpDtuIvXVcSy6g2&amp;t=639113309408590227" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=sv0LROOrN3iliHBn0GiLADmefuME_Wnkv9_8bf5XttPdTRm7bGNuC4gWpvhEA2g9P27qnclSE27KNNn-I-foEGkvV6TzJTxZgkb6z2yUkMc3ZbdKSfHuWAqk5w3jb4M7n2ZUBA2&amp;t=639113309408590227" type="text/javascript"></script>
+<div>
+
+	
+	
+	
+	
+</div>
+        
+        <br>
+        <br>
+        <div class="wrapper">
+            <div id="pageWrap">
+                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tbody><tr>
+                        <td width="250">
+                            <img src="https://surplus.gov.ab.ca/Images/logo.png" alt="Alberta Government Home">
+                        </td>
+                        <td class="right">
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tbody><tr>
+                                    <td>
+                                        <img id="ctl00_imgHeadsetLady" src="https://surplus.gov.ab.ca/OA/Images/headset-lady.png" alt="Alberta Online Auction" style="border-width:0px;"></td>
+                                    <td style="background-color: #0056a5;">
+                                        <span class="site-title">
+                                            Alberta Online Auction
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody></table>
+                            <br>
+                            <span class="logged-user-label">User Logged In:
+                                <b id="lbGuest">Guest</b>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody></table>
+                <div class="navigation">
+                    <a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx" class="myButton">Auction Items</a> <a href="https://surplus.gov.ab.ca/OA/MyAccount.aspx" class="myButton">My Account</a> <a href="https://surplus.gov.ab.ca/OA/FAQs.aspx" class="myButton">FAQs</a>
+                    <a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?featureItems=Y#" class="myButton">Terms &amp; Conditions</a>
+                    <a href="https://surplus.gov.ab.ca/OA/ContactUs.aspx" class="myButton">Contact Us</a>
+                    <a id="ctl00_LoginStatus1" class="myButton">Login</a>
+                </div>
+                <div class="page">
+                    
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$body$ScriptManager1', document.getElementById('aspnetForm'));
+Sys.WebForms.PageRequestManager.getInstance()._updateControls([], [], [], 90);
+//]]>
+</script>
+
+    <div class="browse-header">
+        <table border="0" cellpadding="0" cellspacing="0">
+            <tbody><tr>
+                <td>
+                    <img id="ctl00_body_hdrItemL" src="https://surplus.gov.ab.ca/OA/Images/itemlist-header-left.png" style="border-width:0px;"></td>
+                <td class="blue-header-mid">
+                    Item Listing</td>
+                <td>
+                    <img id="ctl00_body_hdrItemR" src="https://surplus.gov.ab.ca/OA/Images/blue-header-right.png" style="border-width:0px;"></td>
+            </tr>
+        </tbody></table>
+    </div>
+    <br>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tbody><tr>
+            <td>
+                <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+            </td>
+            <td class="separator-light-mid">
+                <div id="ctl00_body_pnlSitemap">
+	<span>Back to: </span><a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx">All Categories</a>
+</div></td>
+            <td>
+                <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+            </td>
+        </tr>
+    </tbody></table>
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tbody><tr>
+            <td align="left">
+                
+                &nbsp;
+            </td>
+            <td align="right">
+                
+            </td>
+        </tr>
+    </tbody></table>
+    <div>
+	<table class="grid-header-mid" cellspacing="0" cellpadding="3" rules="rows" border="1" id="ctl00_body_GridView1" style="width:100%;border-collapse:collapse;">
+		<tbody><tr class="grid-header" valign="middle">
+			<th scope="col" style="white-space:nowrap;"><a>Auction ID</a></th><th scope="col"><a>Item</a></th><th align="left" scope="col"><a>Location</a></th><th align="center" scope="col" style="white-space:nowrap;">High Bid / Bidder</th><th align="center" scope="col"><a>Countdown</a></th>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56417">56417</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl02_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56417_742182_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl02_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56417">10'X20' skid mounted trailer (National MFG ltd) (Located in Calgary)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl02_Label1" class="search-item-details">10'X20' skid mounted trailer (National MFG ltd)REGISTRATIONModel Year :2007VIN / Serial No. :2N9MF73...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Lat 50.9551, Long -113.9698</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl02_pnlBidInfo" auctionid="56417">
+				
+                        <span id="ctl00_body_GridView1_ctl02_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl02_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl02_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-07T19:20:00"><span class="countdown_row countdown_amount">21d 05:46:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl02$btnBid" id="ctl00_body_GridView1_ctl02_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56493">56493</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl03_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56493_744554_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl03_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56493">2009 Ford Flex SEL</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl03_Label1" class="search-item-details">2009 Ford Flex SELREGISTRATIONYear :2009VIN / Serial No. :2FMEK62C29BB07908Make :FordOdometer (km) :...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl03_pnlBidInfo" auctionid="56493">
+				
+                        <span id="ctl00_body_GridView1_ctl03_lblHighBidAmt" class="search-highbidamt">$4,552.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl03_lblHighBidUser" class="search-highbiduser">PETER</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl03_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:30:00"><span class="countdown_row countdown_amount">18d 05:56:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl03$btnBid" id="ctl00_body_GridView1_ctl03_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56508">56508</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl04_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56508_744942_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl04_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56508">Lamp Power Supply with HBO 100 Microscope Lamp Housing (D)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl04_Label1" class="search-item-details">General Details: Year: Unknown Make: LEJ (Leistungselektronik     Jena GmbH) Model: FluoArc / 001.26...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl04_pnlBidInfo" auctionid="56508">
+				
+                        <span id="ctl00_body_GridView1_ctl04_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl04_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl04_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl04$btnBid" id="ctl00_body_GridView1_ctl04_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56511">56511</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl05_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56511_744968_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl05_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56511">Gilson Minipuls 2 Benchtop 4-Channel Laboratory Peristaltic Pump (D)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl05_Label1" class="search-item-details">General Details: Year: Unknown Make: Gilson Medical     Electronics Model: Minipuls 2 Type: Benchtop...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl05_pnlBidInfo" auctionid="56511">
+				
+                        <span id="ctl00_body_GridView1_ctl05_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl05_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl05_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl05$btnBid" id="ctl00_body_GridView1_ctl05_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56512">56512</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl06_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56512_744977_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl06_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56512">Thermo Forma Steri-Cycle HEPA CO2 Laboratory Incubator (E)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl06_Label1" class="search-item-details">General Details: Year: 2002  Make: Thermo Forma Model: 370 (Rel# 1, Steri-Cycle     CO2 Incubator) T...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl06_pnlBidInfo" auctionid="56512">
+				
+                        <span id="ctl00_body_GridView1_ctl06_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl06_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl06_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl06$btnBid" id="ctl00_body_GridView1_ctl06_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56513">56513</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl07_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56513_744987_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl07_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56513">Alpha Innotech MultiImage Light Cabinet UV Transilluminator (E)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl07_Label1" class="search-item-details">General Details: Year: Unknown Make: Alpha Innotech     Corporation Model: DE400 (MultiImage Light  ...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl07_pnlBidInfo" auctionid="56513">
+				
+                        <span id="ctl00_body_GridView1_ctl07_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl07_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl07_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl07$btnBid" id="ctl00_body_GridView1_ctl07_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56514">56514</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl08_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56514_744998_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl08_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56514">Edwards Dual-Stage Rotary Vane Laboratory Vacuum Pump (E)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl08_Label1" class="search-item-details">General Details: Year: Unknown Make: Edwards High Vacuum     International Model: RV8 (Code No.:    ...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl08_pnlBidInfo" auctionid="56514">
+				
+                        <span id="ctl00_body_GridView1_ctl08_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl08_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl08_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl08$btnBid" id="ctl00_body_GridView1_ctl08_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56515">56515</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl09_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56515_745007_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl09_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56515">BAS Rotating Disk Electrode System (E)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl09_Label1" class="search-item-details">General Details: Year: Unknown Make: Bioanalytical Systems,     Inc. (BAS) Model: RDE-1 (Model: RDE)...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl09_pnlBidInfo" auctionid="56515">
+				
+                        <span id="ctl00_body_GridView1_ctl09_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl09_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl09_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl09$btnBid" id="ctl00_body_GridView1_ctl09_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56516">56516</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl10_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56516_745016_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl10_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56516">Thermo Scientific Savant RVT400 Refrigerated Vapor Trap (E)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl10_Label1" class="search-item-details">General Details: Year: 2010  Make: Thermo Fisher Scientific     (Savant) Model: RVT400-115 (RVT400  ...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl10_pnlBidInfo" auctionid="56516">
+				
+                        <span id="ctl00_body_GridView1_ctl10_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl10_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl10_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl10$btnBid" id="ctl00_body_GridView1_ctl10_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56517">56517</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl11_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56517_745027_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl11_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56517">Quantachrome Instruments Surface Area &amp; Pore Size Analyzer (E)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl11_Label1" class="search-item-details">General Details: Year: Unknown Make: Quantachrome Instruments Model: NOVA 2000e (Model No.:     N20-...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl11_pnlBidInfo" auctionid="56517">
+				
+                        <span id="ctl00_body_GridView1_ctl11_lblHighBidAmt" class="search-highbidamt">-</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl11_lblHighBidUser" class="search-highbiduser">No Bids Yet!</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl11_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T19:05:00"><span class="countdown_row countdown_amount">18d 05:31:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl11$btnBid" id="ctl00_body_GridView1_ctl11_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56534">56534</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl12_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56534_745298_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl12_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56534">2012 Dodge Ram 1500 ST</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl12_Label1" class="search-item-details">2012 Dodge Ram 1500 ST REGISTRATIONModel Year :2012VIN / Serial No. :1C6RD7FP3CS106516Make :DodgeOdo...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Calgary</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl12_pnlBidInfo" auctionid="56534">
+				
+                        <span id="ctl00_body_GridView1_ctl12_lblHighBidAmt" class="search-highbidamt">$1,751.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl12_lblHighBidUser" class="search-highbiduser">WESDA1</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl12_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-05T19:30:00"><span class="countdown_row countdown_amount">19d 05:56:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl12$btnBid" id="ctl00_body_GridView1_ctl12_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56543">56543</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl13_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56543_742426_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl13_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56543">Lot of 2 GPS Messengers </a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl13_Label1" class="search-item-details">Lot includesMake: SPOT    Model: Gen3 - PT2Some features include:    Emergency SOS Button    Check-i...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl13_pnlBidInfo" auctionid="56543">
+				
+                        <span id="ctl00_body_GridView1_ctl13_lblHighBidAmt" class="search-highbidamt">$1.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl13_lblHighBidUser" class="search-highbiduser">LORNEALLAN</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl13_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl13$btnBid" id="ctl00_body_GridView1_ctl13_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56544">56544</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl14_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56544_745497_1_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl14_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56544">Desktop Printer</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl14_Label1" class="search-item-details">Make: HP Model: LaserJet Enterprise M608 - K0Q19ASerial: CNBCL8V0Y7     Print Speed: Speeds up to 65...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl14_pnlBidInfo" auctionid="56544">
+				
+                        <span id="ctl00_body_GridView1_ctl14_lblHighBidAmt" class="search-highbidamt">$100.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl14_lblHighBidUser" class="search-highbiduser">KUFODABI</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl14_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl14$btnBid" id="ctl00_body_GridView1_ctl14_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56545">56545</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl15_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56545_745509_1_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl15_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56545">Lot of 2 Camcorders</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl15_Label1" class="search-item-details">Make: JVC Model: Everio - GZ-MG630RU / GZ-MG630AUSerial: 163B0027 / 163M0030   Colours: Ruby Red / S...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl15_pnlBidInfo" auctionid="56545">
+				
+                        <span id="ctl00_body_GridView1_ctl15_lblHighBidAmt" class="search-highbidamt">$151.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl15_lblHighBidUser" class="search-highbiduser">BINGO2026</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl15_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl15$btnBid" id="ctl00_body_GridView1_ctl15_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56547">56547</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl16_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56547_745533_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl16_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56547">Refreshable Braille Display</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl16_Label1" class="search-item-details">Make: Humanware Model: Brailliant BI 40   Serial: 650000005688   Some Features include 40 Refreshabl...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl16_pnlBidInfo" auctionid="56547">
+				
+                        <span id="ctl00_body_GridView1_ctl16_lblHighBidAmt" class="search-highbidamt">$1.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl16_lblHighBidUser" class="search-highbiduser">ALBATROSS2613</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl16_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl16$btnBid" id="ctl00_body_GridView1_ctl16_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56548">56548</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl17_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56548_745544_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl17_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56548">Humanware Android Tablet </a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl17_Label1" class="search-item-details">Make: Humanware  Model: PGI-400 - Prodigi Connect 12 System Serial: 400100006523   Some features inc...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl17_pnlBidInfo" auctionid="56548">
+				
+                        <span id="ctl00_body_GridView1_ctl17_lblHighBidAmt" class="search-highbidamt">$16.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl17_lblHighBidUser" class="search-highbiduser">JIMCAT1965</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl17_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl17$btnBid" id="ctl00_body_GridView1_ctl17_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56549">56549</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl18_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56549_745563_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl18_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56549">16" Chainsaw "Non-Functional" </a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl18_Label1" class="search-item-details">Make: HOMELITE Model: XL 12 Automatic54.2cc 2-stroke engine  Manual thumb-pump oilerNotes indicate s...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl18_pnlBidInfo" auctionid="56549">
+				
+                        <span id="ctl00_body_GridView1_ctl18_lblHighBidAmt" class="search-highbidamt">$1.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl18_lblHighBidUser" class="search-highbiduser">TERRYDR</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl18_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl18$btnBid" id="ctl00_body_GridView1_ctl18_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56550">56550</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl19_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56550_745576_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl19_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56550">Wind Sensor</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl19_Label1" class="search-item-details">Make: Met One InstrumentsModel: 50.5H Solid State Ultrasonic Wind SensorSerial: P11114   Some Featur...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl19_pnlBidInfo" auctionid="56550">
+				
+                        <span id="ctl00_body_GridView1_ctl19_lblHighBidAmt" class="search-highbidamt">$1.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl19_lblHighBidUser" class="search-highbiduser">FORMARTI</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl19_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-04T20:00:00"><span class="countdown_row countdown_amount">18d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl19$btnBid" id="ctl00_body_GridView1_ctl19_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56551">56551</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl20_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56551_741014_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl20_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56551">2015 Ram 2500 (Located in High Level, AB.)</a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl20_Label1" class="search-item-details">The 2015 Ram 2500 Heavy Duty equipped with the 5.7L V8 Hemi engine is a heavy-duty built for moderat...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Forestry Warehouse (High Level)</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl20_pnlBidInfo" auctionid="56551">
+				
+                        <span id="ctl00_body_GridView1_ctl20_lblHighBidAmt" class="search-highbidamt">$2,500.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl20_lblHighBidUser" class="search-highbiduser">VITALII</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl20_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-06T20:00:00"><span class="countdown_row countdown_amount">20d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl20$btnBid" id="ctl00_body_GridView1_ctl20_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr>
+			<td><a href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56552">56552</a></td><td>
+                    <table>
+                        <tbody><tr>
+                            <td>
+                                <img id="ctl00_body_GridView1_ctl21_Image1" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56552_745617_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                            </td>
+                            <td>
+                                <a id="ctl00_body_GridView1_ctl21_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56552">Lot of 12 Used Canvas Tents </a>
+                                <br>
+                                <span id="ctl00_body_GridView1_ctl21_Label1" class="search-item-details">Tent Features:Cut-out for chimney - 5"Zipper mesh door on frontRear zipper ventilation holeBuilt-in ...</span>
+                                <br>
+                            </td>
+                        </tr>
+                    </tbody></table>
+                </td><td style="width:100px;">Surplus Sales Edmonton</td><td align="center">
+                    <div id="ctl00_body_GridView1_ctl21_pnlBidInfo" auctionid="56552">
+				
+                        <span id="ctl00_body_GridView1_ctl21_lblHighBidAmt" class="search-highbidamt">$476.00</span>                                                     
+                        <br>
+                        <span id="ctl00_body_GridView1_ctl21_lblHighBidUser" class="search-highbiduser">TJ</span>
+                    
+			</div>
+                    
+                    
+                </td><td align="center" style="height:80px;width:180px;white-space:nowrap;">
+                <div id="image-watermark-box">
+                    <div id="ctl00_body_GridView1_ctl21_pnlCountdown" class="search-countdown hasCountdown" closingdate="2027-01-05T20:00:00"><span class="countdown_row countdown_amount">19d 06:26:42</span></div>
+                    
+                    <input type="image" name="ctl00$body$GridView1$ctl21$btnBid" id="ctl00_body_GridView1_ctl21_btnBid" src="https://surplus.gov.ab.ca/OA/Images/bid.png" style="border-width:0px;">
+                    </div>
+                </td>
+		</tr><tr class="grid-pager" align="right" valign="middle">
+			<td colspan="5"><table border="0">
+				<tbody><tr>
+					<td><span>1</span></td><td><a>2</a></td><td><a>3</a></td>
+				</tr>
+			</tbody></table></td>
+		</tr>
+	</tbody></table>
+</div>
+
+                    
+                </div>
+                <div id="footer">
+                    <div id="footerLogo">
+                        <a href="http://www.alberta.ca/">
+                            <img src="https://surplus.gov.ab.ca/Images/page-footer-logo.png" style="border: 0" alt="Alberta Government"></a>
+                    </div>
+                    <div id="footerMenu">
+                        <ul id="goaLinks">
+                            <li><a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx">Home</a></li>
+                            <li><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?featureItems=Y#">
+                                Terms and Conditions</a></li>
+                        </ul>
+                        <ul id="siteLinks">
+                            <li><a href="http://www.alberta.ca/" target="_blank">Goverment of Alberta</a></li>
+                        </ul>
+                        <p id="copyright">
+                            ©1995-2012 Government of Alberta <a href="http://www.servicealberta.gov.ab.ca/copyright.cfm" target="_blank">Copyright and Disclaimer</a> &nbsp;&nbsp; <a href="http://www.servicealberta.gov.ab.ca/privacy.cfm" target="_blank">Privacy Statement</a></p>
+                    </div>
+                    <!-- close footerMenu -->
+                </div>
+                <!-- close footer -->
+            </div>
+        </div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+
+theForm.oldSubmit = theForm.submit;
+theForm.submit = WebForm_SaveScrollPositionSubmit;
+
+theForm.oldOnSubmit = theForm.onsubmit;
+theForm.onsubmit = WebForm_SaveScrollPositionOnSubmit;
+Sys.Application.initialize();
+//]]>
+</script>
+</form>
+
+
+<div class="ui-dialog ui-widget ui-widget-content ui-corner-all" tabindex="-1" role="dialog" aria-labelledby="ui-dialog-title-dialogmessage" style="display: none; position: absolute; overflow: hidden; z-index: 1000; outline: 0px;"><div class="ui-dialog-titlebar ui-widget-header ui-corner-all ui-helper-clearfix" unselectable="on"><span class="ui-dialog-title" id="ui-dialog-title-dialogmessage" unselectable="on">Warning</span><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?featureItems=Y#" class="ui-dialog-titlebar-close ui-corner-all" role="button" unselectable="on"><span class="ui-icon ui-icon-closethick" unselectable="on">close</span></a></div><div id="dialogmessage" class="ui-dialog-content ui-widget-content"></div><div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix"><button type="button" class="ui-state-default ui-corner-all">Ok</button></div></div></body></html>

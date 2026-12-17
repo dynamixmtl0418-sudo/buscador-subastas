@@ -1,0 +1,2099 @@
+<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><title>
+	Alberta Online Auction :: Item Search
+</title>
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/jquery.countdown.css">
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/site.css">
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/jcarousel-skin-auction.css">
+
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/jquery.min.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/jquery.countdown.min.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/jquery-ui-1.7.3.custom.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/jquery-ui-theme-start/jquery-ui-1.7.3.custom.css">
+
+    <!-- GreyBox Functions -->
+
+    <script type="text/javascript">
+        var GB_SALT = 0;
+        var GB_ROOT_DIR = "/OA/Scripts/greybox/";
+    </script>
+
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS_fx.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/gb_scripts.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/paymentresult/payment.js"></script> 
+
+    <link id="lnkGBSS" href="https://surplus.gov.ab.ca/OA/Scripts/greybox/gb_styles.css" rel="stylesheet" type="text/css">
+
+    <script type="text/javascript">
+        function registerOpen(rUrl)
+        {
+            GB_hide();
+            window.setTimeout("GB_showCenter('Register', '../../RegisterUser.aspx?ReturnURL=" + rUrl + "', 580, 670);", 100)
+            return false;
+        }
+
+        function tocOpen(rUrl, showButtons)
+        {
+            GB_hide();
+            if (showButtons)
+                window.setTimeout("GB_showFullScreen('', '../../TermsAndConditions.aspx?ReturnURL=" + rUrl + "');", 100);
+            else
+                window.setTimeout("GB_showFullScreen('', '../../TermsAndConditions.aspx?v=1&ReturnURL=" + rUrl + "');", 100);
+            return false;
+        }
+        
+        function removeClose()
+        {
+            $("#GB_window").find("table").find("div").first().css("display", "none");
+        }
+
+        function displayWindow(url, windowTitle, height, width)
+        {
+            GB_showCenter(windowTitle, url, height, width); 
+            return false;
+        }
+
+        function GB_NoClose(caption, url, width, height, callback_fn)
+        {
+                    var options = {
+                                    type: 'page',
+                                    width: height,
+                                    height: width,
+                                    caption: caption,
+                                    fullscreen: false,
+                                    show_loading: true,
+                                    center_win: true,
+                                    show_close_img: false,
+                                    callback_fn: callback_fn
+                    }
+
+                    var win = new GB_Window(options);
+                    return win.show(url);
+        }
+
+        $().ready(function() {
+		    $( "#dialogmessage" ).dialog({
+		        title: "Warning",
+			    autoOpen: false,
+			    modal: true,
+			    buttons: {
+				    Ok: function() {
+					    $( this ).dialog( "close" );
+				    }
+			    }
+		    });
+	    });
+
+        var sessionTimeoutWarning = 115;
+        var sessionTimeout = 120;
+        var timeOnPageLoad = new Date();
+ 
+        //For warning
+        setTimeout('SessionWarning()', parseInt(sessionTimeoutWarning) * 60 * 1000);
+        //To redirect to the welcome page
+        setTimeout('RedirectToWelcomePage()',parseInt(sessionTimeout) * 60 * 1000);
+
+        //Session Warning
+        function SessionWarning() {
+            //minutes left for expiry
+            var minutesForExpiry =  (parseInt(sessionTimeout) - 
+				parseInt(sessionTimeoutWarning));
+            var message = "Your session will expire in another " + minutesForExpiry + 
+                        " mins! Please save any data before your session expires.";
+            $("#dialogmessage").html(message); 
+            $("#dialogmessage").dialog('open');
+            //alert(message);
+            var currentTime = new Date();
+            //time for expiry
+            var timeForExpiry = timeOnPageLoad.setMinutes(timeOnPageLoad.getMinutes() 
+				+ parseInt(sessionTimeout)); 
+
+            //Current time is greater than the expiry time
+            if(Date.parse(currentTime) > timeForExpiry)
+            {
+                //alert("Session expired. You will be redirected to welcome page");
+                $("#dialogmessage").html("Session expired. You will be logged out."); 
+                $("#dialogmessage").dialog('open');
+                window.location = "Logout.aspx";
+            }
+        }
+
+        //Session timeout
+        function RedirectToWelcomePage(){
+            //alert("Session expired. You will be redirected to welcome page");
+            $("#dialogmessage").html("Session expired. You will be logged out."); 
+            $("#dialogmessage").dialog('open');
+            window.location = "Logout.aspx";
+        }
+    </script>
+
+    
+</head>
+<body style="background-image: url(../images/page-bg-top.png); background-position: top center;
+    background-repeat: no-repeat"><div id="GB_overlay" style="opacity: 0.7; width: 1920px; height: 100000px;">&nbsp;</div><div id="GB_window" class="GB_Window" style="left: 612px; top: 49690px;"><div><table class="header" style="background-image: url(&quot;/OA/Scripts/greybox/header_bg.gif&quot;); width: 676px;"><tbody><tr><td class="caption">Sign In</td><td class="close"><div><span>Close</span><img src="https://surplus.gov.ab.ca/OA/Scripts/greybox/w_close.gif"></div></td></tr></tbody></table></div><div class="content"><div name="GB_frame" class="GB_frame" frameborder="0" style="width: 670px; height: 580px;" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/loader_frame.html?s=0" data-original-tag="iframe"><!--
+Notice: I feel so dirty doing this, but its the only way to make it cross browser.
+--><html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+body { padding: 0px; margin: 0px; overflow: hidden; }
+
+#GB_frame { visibility: hidden; width: 100%; height: 100%; }
+
+#loading { padding-top: 50px; position: absolute; width: 100%; top: 0px; text-align: center; vertical-align: middle; }</style>
+  <script>
+    var GB = parent.GB_CURRENT;
+    document.write('<script type="text/javascript" src="AJS.js"><\/script>');
+    if(GB.use_fx) {
+        document.write('<script type="text/javascript" src="AJS_fx.js"><\/script>');
+    }
+  </script><script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS.js"></script><script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS_fx.js"></script>
+  
+</head>
+<body>
+
+
+
+<script>
+var loading = AJS.$('loading');
+var gb_type = GB.type;
+var gb_url = GB.url;
+
+//Start loading in the iframe
+if(gb_type == "page") {
+  document.write('<iframe id="GB_frame" src="' + gb_url + '" frameborder="0"></iframe>');
+}
+else {
+  var img_holder = new Image();
+  img_holder.src = gb_url;
+  document.write('<img id="GB_frame" src="' + gb_url + '">');
+}
+var frame = AJS.$('GB_frame');
+</script><div id="GB_frame" src="https://surplus.gov.ab.ca/OA/Login.aspx?ReturnURL=/OA/ItemsSearch.aspx?SI=1" frameborder="0" style="visibility: visible;" data-original-tag="iframe"><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><title>
+	Alberta Online Auction :: Sign In
+</title><link rel="stylesheet" type="text/css" href="https://surplus.gov.ab.ca/OA/Css/site.css">
+
+    <!-- GreyBox Functions -->
+
+    <script type="text/javascript">
+        var GB_SALT = 0;
+        var GB_ROOT_DIR = "/OA/Scripts/greybox/";
+    </script>
+
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/AJS_fx.js"></script>
+    <script type="text/javascript" src="https://surplus.gov.ab.ca/OA/Scripts/greybox/gb_scripts.js"></script>
+    <link id="lnkGBSS" href="https://surplus.gov.ab.ca/OA/Scripts/greybox/gb_styles.css" rel="stylesheet" type="text/css">
+
+    <script language="javascript" type="text/javascript">
+        function GB_NoClose(caption, url, width, height, callback_fn)
+        {
+                    var options = {
+                                    type: 'page',
+                                    width: height,
+                                    height: width,
+                                    caption: caption,
+                                    fullscreen: false,
+                                    show_loading: true,
+                                    center_win: true,
+                                    show_close_img: false,
+                                    callback_fn: callback_fn
+                    }
+
+                    var win = new GB_Window(options);
+                    return win.show(url);
+        }
+
+        function closeModal()
+        {
+            top.GB_hide();
+            return false;
+        }
+    </script>
+
+</head>
+<body>
+    <form name="form1" method="post" action="https://surplus.gov.ab.ca/OA/Login.aspx?ReturnURL=%2fOA%2fItemsSearch.aspx%3fSI%3d1" id="form1">
+<div>
+
+
+
+
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['form1'];
+if (!theForm) {
+    theForm = document.form1;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="https://surplus.gov.ab.ca/WebResource.axd?d=P-HtCDJ7tC6aRkTXSb7mnsD355LzajkvNwyoNBUyTmm3G9Wnhz_FDdyydx5XgOW1692oJk3vFdhphKEWdTGsIhRpEDY1&amp;t=639319860960000000" type="text/javascript"></script>
+
+
+<script src="https://surplus.gov.ab.ca/WebResource.axd?d=xrxrPJ88z2wJkVSHkFYCT7dvOCUWftXL5yiAcCbwghPzl24ic8_L2IJN9GP5lp-bs8WYtQWRxPCmFROfr4JaEUDWc8M1&amp;t=639319860960000000" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/WebResource.axd?d=QR9SSx5zVBt16A491S-LiHluGyyNBNimfu4YjId7keGHdD6KpYcL7TTx_78TS4erd_c-LnEz3uFU83hSKdKfsmbmqUg1&amp;t=639319860960000000" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+function WebForm_OnSubmit() {
+if (typeof(ValidatorOnSubmit) == "function" && ValidatorOnSubmit() == false) return false;
+return true;
+}
+//]]>
+</script>
+
+<div>
+
+	
+	
+</div>
+        <div>
+            <table>
+                <tbody><tr>
+                    <td class="confirm-bid-disclaimer">
+                        <div style="font-size: 14px;">
+                            <strong>Not a Alberta Online Auction member?</strong>
+                        </div>
+                        <br>
+                        <strong>To begin using our online auction site, please register and create an account.</strong>
+                        <ul>
+                            <li><strong style="color: navy;">Registration is <u style="color: red;">FREE!</u></strong><br>
+                                <br>
+                            </li>
+                            <li><strong style="color: navy;">Manage auction items. Buy, bid and add items to watchlist,
+                                etc.</strong><br>
+                                We understand that your time is valuable so by registering you only need to enter
+                                your information once with us.<br>
+                                <br>
+                            </li>
+                            <li><strong style="color: navy;">Manage your information.</strong><br>
+                                Phone number or address change? We give you the flexibility to update your own contact
+                                information.</li>
+                        </ul>
+                        <input type="image" name="btnRegister" id="btnRegister" src="https://surplus.gov.ab.ca/OA/Images/register.png" style="border-width:0px;">
+                    </td>
+                    <td style="width: 10px;">
+                        &nbsp;
+                    </td>
+                    <td valign="top" style="width: 300px;">
+                        <table class="round-corners-table">
+                            <tbody><tr class="top-row">
+                                <td class="tl">
+                                </td>
+                                <td class="t-bg">
+                                </td>
+                                <td class="tr">
+                                </td>
+                            </tr>
+                            <tr class="middle-row" style="height: 250px;">
+                                <td class="l-bg">
+                                    <img src="https://surplus.gov.ab.ca/OA/Images/roundedbox-corner-blank.png" alt=""></td>
+                                <td align="center" valign="middle">
+                                    <div style="font-size: 14px;">
+                                        <strong>Sign in to your account</strong>
+                                    </div>
+                                    <br>
+                                    <strong>
+                                        <span id="Label1">Back for more?  Sign in now to buy, bid, and/or to manage your account.</span></strong>
+                                    <br>
+                                    <br>
+                                    
+                                            <table id="LoginView1_Login1" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
+	<tbody><tr>
+		<td>
+                                                    <table border="0" cellpadding="0" cellspacing="0" style="border-collapse: collapse">
+                                                        <tbody><tr>
+                                                            <td>
+                                                                <table border="0" cellpadding="2">
+                                                                    <tbody><tr>
+                                                                        <td align="right">
+                                                                            <label for="LoginView1_Login1_UserName" id="LoginView1_Login1_UserNameLabel">Username:</label></td>
+                                                                        <td align="left">
+                                                                            <input name="LoginView1$Login1$UserName" type="text" id="LoginView1_Login1_UserName" style="width:220px;">
+                                                                            <span id="LoginView1_Login1_UserNameRequired" title="Username is required." class="error-msg" style="color:Red;display:none;"><br>Username is required.</span>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td align="right">
+                                                                            <label for="LoginView1_Login1_Password" id="LoginView1_Login1_PasswordLabel">Password:</label></td>
+                                                                        <td align="left">
+                                                                            <input name="LoginView1$Login1$Password" type="password" id="LoginView1_Login1_Password" style="width:220px;">
+                                                                            <span id="LoginView1_Login1_PasswordRequired" title="Password is required." class="error-msg" style="color:Red;display:none;"><br>Password is required.</span>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                        </td>
+                                                                        <td align="left" style="font-size: 10pt; padding-left: 10px; text-align: left;">
+                                                                            <input id="LoginView1_Login1_ckbRememberUserName" type="checkbox" name="LoginView1$Login1$ckbRememberUserName"><label for="LoginView1_Login1_ckbRememberUserName">Remember My User Name</label>
+                                                                            <br><br>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td align="center" colspan="2" style="color: red">
+                                                                            
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>
+                                                                            &nbsp;</td>
+                                                                        <td>
+                                                                            <table>
+                                                                                <tbody><tr>
+                                                                                    <td>
+                                                                                        <input type="image" name="LoginView1$Login1$btnLogin" id="LoginView1_Login1_btnLogin" src="https://surplus.gov.ab.ca/OA/Images/login.png" style="border-width:0px;">
+                                                                                    </td>
+                                                                                    <td style="font-size: 8pt; padding-left: 10px; white-space: nowrap; text-align: left">
+                                                                                        <a href="https://surplus.gov.ab.ca/OA/ForgotPassword.aspx">Forgot password?</a>
+                                                                                        <br>
+                                                                                        <a href="https://surplus.gov.ab.ca/OA/ForgotUserName.aspx">Forgot UserName?</a>                                                                                        
+                                                                                        <br>
+                                                                                        <a id="LoginView1_Login1_hlTnc">Terms and Conditions</a>
+                                                                                    </td>                                                                                    
+                                                                                </tr>
+                                                                            </tbody></table>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td align="left" rowspan="2" style="font-size: 8pt;">
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody></table>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody></table>
+                                                </td>
+	</tr>
+</tbody></table>
+                                            <p></p>
+                                        
+                                </td>
+                                <td class="r-bg">
+                                    <img src="https://surplus.gov.ab.ca/OA/Images/roundedbox-corner-blank.png" alt=""></td>
+                            </tr>
+                            <tr class="bottom-row">
+                                <td class="bl">
+                                </td>
+                                <td class="b-bg">
+                                </td>
+                                <td class="br">
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td>
+                </tr>
+            </tbody></table>
+        </div>
+    
+<script type="text/javascript">
+//<![CDATA[
+var Page_Validators =  new Array(document.getElementById("LoginView1_Login1_UserNameRequired"), document.getElementById("LoginView1_Login1_PasswordRequired"));
+//]]>
+</script>
+
+<script type="text/javascript">
+//<![CDATA[
+var LoginView1_Login1_UserNameRequired = document.all ? document.all["LoginView1_Login1_UserNameRequired"] : document.getElementById("LoginView1_Login1_UserNameRequired");
+LoginView1_Login1_UserNameRequired.controltovalidate = "LoginView1_Login1_UserName";
+LoginView1_Login1_UserNameRequired.errormessage = "<br />Username is required.";
+LoginView1_Login1_UserNameRequired.display = "Dynamic";
+LoginView1_Login1_UserNameRequired.validationGroup = "vgLogin";
+LoginView1_Login1_UserNameRequired.evaluationfunction = "RequiredFieldValidatorEvaluateIsValid";
+LoginView1_Login1_UserNameRequired.initialvalue = "";
+var LoginView1_Login1_PasswordRequired = document.all ? document.all["LoginView1_Login1_PasswordRequired"] : document.getElementById("LoginView1_Login1_PasswordRequired");
+LoginView1_Login1_PasswordRequired.controltovalidate = "LoginView1_Login1_Password";
+LoginView1_Login1_PasswordRequired.errormessage = "<br />Password is required.";
+LoginView1_Login1_PasswordRequired.display = "Dynamic";
+LoginView1_Login1_PasswordRequired.validationGroup = "vgLogin";
+LoginView1_Login1_PasswordRequired.evaluationfunction = "RequiredFieldValidatorEvaluateIsValid";
+LoginView1_Login1_PasswordRequired.initialvalue = "";
+//]]>
+</script>
+
+
+<script type="text/javascript">
+//<![CDATA[
+
+var Page_ValidationActive = false;
+if (typeof(ValidatorOnLoad) == "function") {
+    ValidatorOnLoad();
+}
+
+function ValidatorOnSubmit() {
+    if (Page_ValidationActive) {
+        return ValidatorCommonOnSubmit();
+    }
+    else {
+        return true;
+    }
+}
+        WebForm_AutoFocus('LoginView1_Login1_UserName');//]]>
+</script>
+</form> 
+
+
+</body></html></div>
+
+
+<script>
+function setupOuterGB() {
+    frame.style.visibility = 'visible';
+    GB.setFrameSize();
+    GB.setWindowPosition();
+}
+
+function loaded() {
+    AJS.removeElement(loading);
+
+    GB.overlay.innerHTML += "&nbsp;"; //Safari bugfix
+    
+    if(gb_type == "image") {
+        if(img_holder.width != 0 && img_holder.height != 0) {
+            var width = img_holder.width;
+            var height = img_holder.height;
+
+            GB.width = width;
+            GB.height = height;
+
+            setupOuterGB();
+
+            if(GB.use_fx) {
+                AJS.setOpacity(frame, 0);
+                AJS.fx.fadeIn(frame);
+            }
+        }
+    }
+    else {
+        GB.width = frame.offsetWidth;
+        GB.height = frame.offsetHeight;
+        setupOuterGB();
+    }
+}
+
+if(GB.show_loading) {
+    AJS.AEV(window, 'load', function(e) {
+        loaded();
+    });
+}
+else {
+    loaded();
+}
+</script>
+
+</body></html></div></div><div></div></div>
+   <div id="dummyFrame" name="dummyFrame" style="visibility:hidden;width:0px;height:0px;z-index:-10;" data-original-tag="iframe"></div> 
+    <form name="aspnetForm" method="post" action="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx?SI=1" id="aspnetForm">
+<div>
+
+
+
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['aspnetForm'];
+if (!theForm) {
+    theForm = document.aspnetForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="https://surplus.gov.ab.ca/WebResource.axd?d=P-HtCDJ7tC6aRkTXSb7mnsD355LzajkvNwyoNBUyTmm3G9Wnhz_FDdyydx5XgOW1692oJk3vFdhphKEWdTGsIhRpEDY1&amp;t=639319860960000000" type="text/javascript"></script>
+
+
+<script type="text/javascript">
+//<![CDATA[
+GB_showCenter('Sign In', '../../Login.aspx?ReturnURL=/OA/ItemsSearch.aspx?SI=1', 580, 670);//]]>
+</script>
+
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=maJo7VThnc2D7TU1CIc3ZAltERdJfIpHLBAebCx-49EmyIKEY-q2kf_7sXWPR6RkRRWTdKArkuGqsiaG9h0BjuJoqn5iGHlq-pmE9HYL6SuOWcBqNATp5w8cRpDtuIvXVcSy6g2&amp;t=639113309408590227" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=sv0LROOrN3iliHBn0GiLADmefuME_Wnkv9_8bf5XttPdTRm7bGNuC4gWpvhEA2g9P27qnclSE27KNNn-I-foEGkvV6TzJTxZgkb6z2yUkMc3ZbdKSfHuWAqk5w3jb4M7n2ZUBA2&amp;t=639113309408590227" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=NojQGrliMIgBRHs5E6UhBR-FJVqogrA40OvBLbLg8GJONpkFj6QSUr1JDCTlThWuAe-ZmLNlTyDlO8y4T3HbpRb43zW-Ux3luxbXhL69jpDyg-4lguJp5M_K1FLGvdhtdmyYmYBTEFYoBb0BhjhcuTYGAEk1&amp;t=639113309354370375" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=PWLXTzr88acTE5NVgkuzoH2owyNfmOjEPEoz3T_5QOTcopKpTedoLeJePX9bNTxMLHQ_eA0xzTuuxp30lVNXvAyOBA-BsKZi_6U5RgorOvXu0rjqxwrdUGQE85mTqEQPSwttJjGeY2ucq3mIYPKiu8Aqw7Y1&amp;t=639113309354370375" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=caWCHH6lwY4m46zGpXvGuta2vxRdyy1ZnrynIXjPbA1ZNR-2_nvlhmRbmc-pslFpq8wfyYjSS1_LTlv2VHgMHeG_RwHlu_kox5p5rwESQ7XK2kEUvT10JUHj55mvqHp9xhrmWK7qlTh10G212lUUzlF3Xds1&amp;t=639113309354370375" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=h4k2trBKo2W5b6-MDLEhBHaNxwwwx1TaA9Rc17h_e5PyS2XrWycT9jaEYJlBP6vKTOtMCrrw7eLdqPr_e6fWhdWM_NH2iCgaoB3RK7rwivt_GnGgC1dUPisvW_Z4w0i7MX8O6x_8HsQq489W5ycb4DN13-E1&amp;t=639113309354370375" type="text/javascript"></script>
+<script src="https://surplus.gov.ab.ca/ScriptResource.axd?d=JipmSf9s8SeDNqyEz7mVWfMAJ3p08vhac9dTmf8MC4skKnliQZB4--GzaqlO1L9afCFKRdBPqNrKECId9CjgV8nOMwnNNFWAzlA0tTVMpM7Hsp1KGOu5YaQhQQIBC-9uyt7xSmmwtAwLxTQGbbN1M8bYtWU-g_iJJMubWRvBWJrC42-20&amp;t=639113309354370375" type="text/javascript"></script>
+<div>
+
+	
+	
+	
+</div>
+        
+        <br>
+        <br>
+        <div class="wrapper">
+            <div id="pageWrap">
+                <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                    <tbody><tr>
+                        <td width="250">
+                            <img src="https://surplus.gov.ab.ca/Images/logo.png" alt="Alberta Government Home">
+                        </td>
+                        <td class="right">
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tbody><tr>
+                                    <td>
+                                        <img id="ctl00_imgHeadsetLady" src="https://surplus.gov.ab.ca/OA/Images/headset-lady.png" alt="Alberta Online Auction" style="border-width:0px;"></td>
+                                    <td style="background-color: #0056a5;">
+                                        <span class="site-title">
+                                            Alberta Online Auction
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody></table>
+                            <br>
+                            <span class="logged-user-label">User Logged In:
+                                <b id="lbGuest">Guest</b>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody></table>
+                <div class="navigation">
+                    <a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx" class="myButton">Auction Items</a> <a href="https://surplus.gov.ab.ca/OA/MyAccount.aspx" class="myButton">My Account</a> <a href="https://surplus.gov.ab.ca/OA/FAQs.aspx" class="myButton">FAQs</a>
+                    <a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx?SI=1#" class="myButton">Terms &amp; Conditions</a>
+                    <a href="https://surplus.gov.ab.ca/OA/ContactUs.aspx" class="myButton">Contact Us</a>
+                    <a id="ctl00_LoginStatus1" class="myButton">Login</a>
+                </div>
+                <div class="page">
+                    
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl00$body$ScriptManager1', document.getElementById('aspnetForm'));
+Sys.WebForms.PageRequestManager.getInstance()._updateControls(['tctl00$body$UpdatePanel1'], [], [], 90);
+//]]>
+</script>
+
+    <div class="browse-header">
+        <table border="0" cellpadding="0" cellspacing="0">
+            <tbody><tr>
+                <td>
+                    <img id="ctl00_body_imgBlueHdrLeft" src="https://surplus.gov.ab.ca/OA/Images/browse-header-left.png" style="border-width:0px;"></td>
+                <td class="blue-header-mid">
+                    Browse Items</td>
+                <td>
+                    <img id="ctl00_body_imgBlueHdrRight" src="https://surplus.gov.ab.ca/OA/Images/blue-header-right.png" style="border-width:0px;"></td>
+            </tr>
+        </tbody></table>
+    </div>
+    To Our Valued Customers:
+
+Surplus Sales will be closed from December 24th to January 3rd.
+We will re-open for business at 8:15am on January 4th.
+
+Happy Holidays!
+
+    <img src="https://surplus.gov.ab.ca/OA/Images/auction-enterkey.png" alt="Enter Alberta Online Auction" style="float: left;
+        position: relative; overflow: visible; padding: 10px;">
+    <br>
+    Welcome to the Surplus Sales Alberta Online Auction. This service allows you
+    to participate in bidding for assets that are surplus to the needs of all Alberta
+    government departments and agencies online from any location via the Internet.
+    <br>
+    <br>
+    <div style="font-weight: bold; font-style: italic;">
+        No Registration Fees or Buyer's Premium</div>
+    <br>
+    <div style="font-weight: bold; font-style: italic;">
+        Alberta Online Auction is available 7 days a week, 24 hours a day.</div>
+    <br>
+    <br>    
+    <table class="round-corners-table">
+        <tbody><tr class="top-row">
+            <td class="tl">
+            </td>
+            <td class="t-bg">
+            </td>
+            <td class="tr" style="width: 16px">
+            </td>
+        </tr>
+        <tr>
+            <td class="l-bg">
+                <img alt="" src="https://surplus.gov.ab.ca/OA/Images/roundedbox-corner-blank.png"></td>
+            <td align="left" valign="middle">
+                <div class="box-header bidhistory">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody><tr>
+                            <td>
+                                <img src="https://surplus.gov.ab.ca/OA/Images/orange-button-left.png" alt=""></td>
+                            <td style="vertical-align: middle; background-image: url(Images/orange-button-mid.png);
+                                background-repeat: repeat-x;">
+                                Introducing Max Bid: A Smarter Way to Win at Alberta Online Auction</td>
+                            <td>
+                                <img src="https://surplus.gov.ab.ca/OA/Images/orange-button-right.png" alt=""></td>
+                        </tr>
+                    </tbody></table>
+                </div>
+                <div style="clear: both">
+                </div>    
+                We're excited to roll out a major upgrade to your bidding experience. Alberta Online Auction is moving from the old Manual and Proxy bidding options to one streamlined, powerful feature: Max Bid.  This change makes bidding easier, faster,
+                and more competitive - all while giving you more control and less hassle.
+    <br>
+    <br>
+    With Max Bid, you simply enter the highest amount you're willing to pay, and our system automatically bids on your behalf using only what's needed to keep you in the lead.  No more switching between bidding types or constantly monitoring
+     the auction.  It's a cleaner, more intuitive way to stay ahead and secure the items you want.
+            </td>
+            <td class="r-bg" style="width: 16px">
+                <img alt="" src="https://surplus.gov.ab.ca/OA/Images/roundedbox-corner-blank.png"></td>
+        </tr>
+        <tr class="bottom-row">
+            <td class="bl">
+            </td>
+            <td class="b-bg">
+            </td>
+            <td class="br" style="width: 16px">
+            </td>
+        </tr>
+    </tbody></table>
+    <br>	
+    View and bid on surplus items such as laboratory equipment, electronic equipment,
+    medical equipment, shop equipment, office equipment, computer equipment, laundry
+    and kitchen equipment and some office furniture.
+    <br>
+    <br>
+    Browse the items we have for sale, and submit your bids. Payment for items is by
+    Visa, MasterCard, American Express and Visa Debit via the on-line checkout unless otherwise
+    indicated on the Auction. All online payments are completely secure. The highest
+    bidder at the time of closing wins! Thanks for visiting our site, and come back
+    often.
+    <br>
+    <br>
+    <div style="color:red; text-align:left;">	
+Any questions can be directed, by email, to surplus.calgary@gov.ab.ca or surplus.edmonton@gov.ab.ca or by calling (403) 297-6430 in Calgary or (780) 427-3482 in Edmonton.
+<br><br>
+</div>
+    <div style="color: #ffffff; background-color: #0056a5; font-size: 12px; font-weight: bold;
+        padding: 10px;">
+        Registration is free and easy. Get setup now! Anyone with a valid email address
+        can register and bid at their convenience from any computer.
+    </div>
+    <br>
+    <table class="round-corners-table">
+        <tbody><tr class="top-row">
+            <td class="tl">
+            </td>
+            <td class="t-bg">
+            </td>
+            <td class="tr" style="width: 16px">
+            </td>
+        </tr>
+        <tr>
+            <td class="l-bg">
+                <img alt="" src="https://surplus.gov.ab.ca/OA/Images/roundedbox-corner-blank.png"></td>
+            <td align="left" valign="middle">
+                <div class="box-header bidhistory">
+                    <table border="0" cellpadding="0" cellspacing="0">
+                        <tbody><tr>
+                            <td>
+                                <img src="https://surplus.gov.ab.ca/OA/Images/orange-button-left.png" alt=""></td>
+                            <td style="vertical-align: middle; background-image: url(Images/orange-button-mid.png);
+                                background-repeat: repeat-x;">
+                                Featured Items</td>
+                            <td>
+                                <img src="https://surplus.gov.ab.ca/OA/Images/orange-button-right.png" alt=""></td>
+                        </tr>
+                    </tbody></table>
+                </div>
+                <div style="clear: both">
+                </div>
+                <table id="ctl00_body_featuredItemList" cellspacing="0" border="0" style="border-collapse:collapse;">
+	<tbody><tr>
+		<td>
+                        <table border="0" cellpadding="2" cellspacing="0" class="feature-content">
+                            <tbody><tr>
+                                <td colspan="2">
+                                    <img id="ctl00_body_featuredItemList_ctl00_Image1" class="feature-image" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56554_745654_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                                    <a id="ctl00_body_featuredItemList_ctl00_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56554&amp;FeaturedAuction=Y" style="font-weight:bold;">Stainless Steel Holding Tank</a></td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Starting Bid:</td>
+                                <td>
+                                    $1.00
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Closing On:</td>
+                                <td>
+                                    2027-01-05
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td><td>
+                        <table border="0" cellpadding="2" cellspacing="0" class="feature-content">
+                            <tbody><tr>
+                                <td colspan="2">
+                                    <img id="ctl00_body_featuredItemList_ctl01_Image1" class="feature-image" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56544_745497_1_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                                    <a id="ctl00_body_featuredItemList_ctl01_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56544&amp;FeaturedAuction=Y" style="font-weight:bold;">Desktop Printer</a></td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Starting Bid:</td>
+                                <td>
+                                    $1.00
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Closing On:</td>
+                                <td>
+                                    2027-01-04
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td><td>
+                        <table border="0" cellpadding="2" cellspacing="0" class="feature-content">
+                            <tbody><tr>
+                                <td colspan="2">
+                                    <img id="ctl00_body_featuredItemList_ctl02_Image1" class="feature-image" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56561_745837_1_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                                    <a id="ctl00_body_featuredItemList_ctl02_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56561&amp;FeaturedAuction=Y" style="font-weight:bold;">Reclining Bath Lift</a></td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Starting Bid:</td>
+                                <td>
+                                    $1.00
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Closing On:</td>
+                                <td>
+                                    2027-01-06
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td><td>
+                        <table border="0" cellpadding="2" cellspacing="0" class="feature-content">
+                            <tbody><tr>
+                                <td colspan="2">
+                                    <img id="ctl00_body_featuredItemList_ctl03_Image1" class="feature-image" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56550_745576_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                                    <a id="ctl00_body_featuredItemList_ctl03_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56550&amp;FeaturedAuction=Y" style="font-weight:bold;">Wind Sensor</a></td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Starting Bid:</td>
+                                <td>
+                                    $1.00
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Closing On:</td>
+                                <td>
+                                    2027-01-04
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td><td>
+                        <table border="0" cellpadding="2" cellspacing="0" class="feature-content">
+                            <tbody><tr>
+                                <td colspan="2">
+                                    <img id="ctl00_body_featuredItemList_ctl04_Image1" class="feature-image" src="https://surplus.gov.ab.ca/OA/Images/AuctionItems/56576_746104_0_thumb.jpg" style="height:60px;width:60px;border-width:0px;">
+                                    <a id="ctl00_body_featuredItemList_ctl04_hlTitle" href="https://surplus.gov.ab.ca/OA/ItemDetail.aspx?AuctionID=56576&amp;FeaturedAuction=Y" style="font-weight:bold;">10-Bay Multi-Charger with Eight (8) Assi...</a></td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Starting Bid:</td>
+                                <td>
+                                    $1.00
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="feature-info">
+                                    Closing On:</td>
+                                <td>
+                                    2027-01-04
+                                </td>
+                            </tr>
+                        </tbody></table>
+                    </td>
+	</tr>
+</tbody></table>
+                <div align="right"><a style="font-size:small;" href="https://surplus.gov.ab.ca/OA/ItemList.aspx?featureItems=Y">To view all feature items, click here.</a>
+                </div>
+            </td>
+            <td class="r-bg" style="width: 16px">
+                <img alt="" src="https://surplus.gov.ab.ca/OA/Images/roundedbox-corner-blank.png"></td>
+        </tr>
+        <tr class="bottom-row">
+            <td class="bl">
+            </td>
+            <td class="b-bg">
+            </td>
+            <td class="br" style="width: 16px">
+            </td>
+        </tr>
+    </tbody></table>
+    <br>
+    Browse auction items based on the category/sub-category listing or use the keyword
+    search below.&nbsp;<br>
+    <br>
+    <div class="center">
+        <input name="ctl00$body$tbItemSearch" type="text" id="ctl00_body_tbItemSearch" style="width:750px;">
+        <input type="image" name="ctl00$body$btnSearch" id="ctl00_body_btnSearch" src="https://surplus.gov.ab.ca/OA/Images/search.png" align="absmiddle" style="border-width:0px;">
+    </div>
+    <br>
+    To expand and collapse the sub-categories for a particular category, please use
+    the
+    <img id="ctl00_body_imgPlus" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" style="border-width:0px;">
+    /
+    <img id="ctl00_body_imgMinus" src="https://surplus.gov.ab.ca/OA/Images/icon-minus.png" style="border-width:0px;">
+    to toggle the view.
+    <br>
+    <div id="ctl00_body_UpdatePanel1">
+	
+            <table cellspacing="0" cellpadding="4" border="0" style="border-width:0px;border-collapse:collapse;">
+		<tbody><tr>
+			<td class="category-column"><div id="ctl00_body_ctl02_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl02_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl02_LinkButton1">Agriculture (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl02_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=140">Aerators/Seeders (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=142">Fertilizer Spreaders (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=141">Garden Tools (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=138">Garden Tractors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=139">Irrigation Pipes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=137">Lawn Mowers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=146">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=143">Plows (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=145">Propane and Fuel Tanks (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=144">Water Tanks (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl03_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl03_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl03_LinkButton1">Antiques/Collectables/Oddities (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl03_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=522">Antiques (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=523">Collectables (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=524">Oddities (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl04_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl04_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl04_LinkButton1">Artwork (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl04_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=518">Framed Pictures (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=519">Framed Prints (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=520">Paintings (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=521">Statuary/Sculptures (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl05_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl05_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl05_LinkButton1">Audio-Visual (4)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl05_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=538">Exhibition Displays (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=157">Others (3)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=150">Overhead Projectors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=155">P.A. Systems (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=152">Photography Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=156">Radios (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=151">Slide Projectors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=154">Stereos and Amplifiers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=153">Televisions (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=148">Video Cameras (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=149">Video Recorders (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl06_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl06_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl06_LinkButton1">Aviation Equipment/Aircraft (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl06_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=473">Aircraft (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=474">Aircraft Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=476">Aircraft Parts (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=475">Aircraft Tools (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=477">Ground Support Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=478">Others (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl07_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl07_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl07_LinkButton1">Building/Construction Material (1)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl07_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=172">Bricks/Cinder Blocks (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=176">Doors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=513">Electrical (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=173">Fencing Wire (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=178">Furnances (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=170">Lumber (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=179">Others (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=171">Pipe and Conduit (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=514">Plumbing (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=175">Roofing Material (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=174">Steel (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=177">Windows (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl08_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl08_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl08_LinkButton1">Buildings/Bridges (1)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl08_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=163">Barns (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=165">Bins (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=166">Bridges (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=167">Buildings (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=164">Grainery (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=161">Houses (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=159">Mobile Homes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=168">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=162">Sheds (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=160">Trailers (1)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl09_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl09_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl09_LinkButton1">Buy It Now Electronics (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl09_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=559">Buy It Now Electronics (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl10_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl10_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl10_LinkButton1">Buy It Now Furniture (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl10_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=558">Buy It Now Furniture (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl11_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl11_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl11_LinkButton1">Clothing (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl11_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=537">Boots/Shoes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=535">Coveralls (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=536">Gloves (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=534">Jackets (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=542">Other (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=532">Pants (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=533">Shirts (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl12_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl12_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl12_LinkButton1">Commercial/Household (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl12_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=539">Exhibition Displays (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=526">Floor Safe (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=192">Kitchen Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=193">Laundry Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=527">Lockers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=196">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=195">Printing Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=194">Sewing Equipment (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl13_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl13_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl13_LinkButton1">Computer Equipment (2)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl13_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=357">Cell Phones and Tablets (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=181">Desktops (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=510">Hard Drives (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=184">Keyboards (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=561">Laptop Bags/Cases (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=509">Laptops (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=185">Mainframe Computers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=189">Modems (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=182">Monitors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=190">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=188">Plotters/Scanners (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=186">Printers (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=552">Servers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=187">Software/Manuals (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=183">Terminals (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl14_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl14_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl14_LinkButton1">Educational (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl14_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=529">Books (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=560">Kits (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=530">Toys/Games (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl15_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl15_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl15_LinkButton1">Furniture (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl15_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=203">Bookcases/Credenzas (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=562">Cabinets (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=554">Cabinets (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=199">Chairs (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=204">Counters (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=198">Desks (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=540">Exhibition Displays (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=200">File Cabinets (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=206">Household Furniture (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=525">Modular Work Stations (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=207">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=205">Room Dividers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=202">Shelving (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=201">Tables (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl16_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl16_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl16_LinkButton1">Heavy Construction Equipment (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl16_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=504">Backhoes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=502">Bulldozers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=503">Dump Trucks (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=507">Excavators (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=500">Graders (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=506">Motor Scrapers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=508">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=505">Pavers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=501">Skidsteers (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl17_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl17_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl17_LinkButton1">Janitorial Equipment (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl17_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=225">Carpet Cleaners (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=226">Cleaning Supplies (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=223">Floor Machines (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=220">Floor Polishers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=222">Housekeeping Carts (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=224">Mops/Brooms (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=228">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=227">Toilet Dispensors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=221">Vacuum Cleaners (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl18_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl18_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl18_LinkButton1">Lab Equipment (23)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl18_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=211">Centrifuges (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=216">Gas Analyzers (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=215">Lab Glassware (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=214">Lab Incubators (2)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=209">Microscopes (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=218">Others (19)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=213">PH Meters (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=212">Spectrophotometers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=210">Survey Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=217">Water Baths (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl19_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl19_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl19_LinkButton1">Materials Handling (2)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl19_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=235">Chain Hoists (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=234">Conveyors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=232">Dollies (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=230">Forklifts (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=238">Ladders (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=239">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=553">Pallet Racking (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=237">Pallets (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=231">Pallets Jacks (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=233">Two Wheelers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=236">Winches (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl20_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl20_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl20_LinkButton1">Medical/Veterinarian (4)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl20_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=247">Anesthesia Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=242">Bedside Tables (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=241">Hospital Beds (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=249">Monitoring Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=248">OR Lights/Tables (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=250">Others (4)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=511">Patient Lift (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=244">Sterilizers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=243">Stretchers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=245">Wheelchairs/Walkers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=246">X-Ray Equipment (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl21_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl21_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl21_LinkButton1">Musical Instruments (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl21_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=550">Accessories (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=546">Brass (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=545">Guitars (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=544">Keyboards (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=549">Other (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=548">Percussion (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=543">Pianos (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=547">Woodwinds (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl22_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl22_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl22_LinkButton1">Office Equipment (1)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl22_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=253">Calculators (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=257">Cash Registers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=254">Dictaphone Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=258">Easels/Boards (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=255">Fax Machines (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=260">Microfiche Reader (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=259">Office Supplies (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=261">Others (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=256">Photocopiers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=356">Telephones (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=252">Typewriters (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl23_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl23_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl23_LinkButton1">Others (2)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl23_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=263">Others (2)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl24_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl24_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl24_LinkButton1">Recreational/Athletic (3)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl24_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=528">ATV (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=272">Boats (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=273">Camping Equipment (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=271">Canoes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=266">Gymnasium Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=267">Handicraft Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=274">Others (2)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=265">Playground Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=268">Snowmobiles (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=269">Trail Bikes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=270">Trikes (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl25_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl25_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl25_LinkButton1">Seized/Forfeited/Lost and Found (0)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl25_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=482">Cars and Trucks (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=483">Collectibles (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=484">Consumer Electronics (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=485">Jewellery (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=486">Others (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr><tr>
+			<td class="category-column"><div id="ctl00_body_ctl26_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl26_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl26_LinkButton1">Shop Equipment (4)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl26_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=282">Chainsaws (3)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=281">Compressors (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=280">Hand Tools (1)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=278">Metalworking Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=285">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=283">Pressure Washers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=284">Shop Supplies (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=279">Vehicle Repair Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=277">Welding Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=276">Woodworking Equipment (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td><td class="category-column"><div id="ctl00_body_ctl27_pHeader" style="width:100%;">
+				
+                <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                    <tbody><tr>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-left.png">
+                        </td>
+                        <td class="separator-light-mid category-header">
+                            <img id="ctl00_body_ctl27_Image1" src="https://surplus.gov.ab.ca/OA/Images/icon-plus.png" align="absmiddle" style="border-width:0px;" title="Show Sub-Categories...">
+                            <a id="ctl00_body_ctl27_LinkButton1">Vehicles (3)</a></td>
+                        <td>
+                            <img alt="" src="https://surplus.gov.ab.ca/OA/Images/separator-light-right.png">
+                        </td>
+                    </tr>
+                </tbody></table>
+            
+			</div>
+            <div id="ctl00_body_ctl27_pbody" class="cpBody" style="width: 100%; overflow-y: hidden; height: 0px; display: none;"><div id="" class="cpBody" style="width: 100%; height: auto;">
+				
+                
+                        <ul class="subcats">
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=291">Backhoes (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=289">Buses (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=287">Cars (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=290">Graders (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=292">Highway Mainteneance Equipment (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=293">Others (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=512">Tires (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=551">Trailers (0)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=288">Trucks (3)</a></li>
+                                            
+                            <li class="category"><a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?subCategoryID=555">Vans (0)</a></li>
+                    
+                        </ul>
+                    
+            
+			</div></div>
+            </td>
+		</tr>
+	</tbody></table>
+</div>
+    <div align="right">
+        <a href="https://surplus.gov.ab.ca/OA/ItemList.aspx?closedAuction=Y" style="font-size:small;">To view our closed auction items, click
+        here.</a>
+    </div>
+
+                    
+                </div>
+                <div id="footer">
+                    <div id="footerLogo">
+                        <a href="http://www.alberta.ca/">
+                            <img src="https://surplus.gov.ab.ca/Images/page-footer-logo.png" style="border: 0" alt="Alberta Government"></a>
+                    </div>
+                    <div id="footerMenu">
+                        <ul id="goaLinks">
+                            <li><a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx">Home</a></li>
+                            <li><a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx?SI=1#">
+                                Terms and Conditions</a></li>
+                        </ul>
+                        <ul id="siteLinks">
+                            <li><a href="http://www.alberta.ca/" target="_blank">Goverment of Alberta</a></li>
+                        </ul>
+                        <p id="copyright">
+                            ©1995-2012 Government of Alberta <a href="http://www.servicealberta.gov.ab.ca/copyright.cfm" target="_blank">Copyright and Disclaimer</a> &nbsp;&nbsp; <a href="http://www.servicealberta.gov.ab.ca/privacy.cfm" target="_blank">Privacy Statement</a></p>
+                    </div>
+                    <!-- close footerMenu -->
+                </div>
+                <!-- close footer -->
+            </div>
+        </div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+Sys.Application.initialize();
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl02__ClientState","CollapseControlID":"ctl00_body_ctl02_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl02_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl02_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl02_ctl01"}, null, null, $get("ctl00_body_ctl02_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl03__ClientState","CollapseControlID":"ctl00_body_ctl03_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl03_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl03_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl03_ctl01"}, null, null, $get("ctl00_body_ctl03_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl04__ClientState","CollapseControlID":"ctl00_body_ctl04_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl04_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl04_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl04_ctl00"}, null, null, $get("ctl00_body_ctl04_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl05__ClientState","CollapseControlID":"ctl00_body_ctl05_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl05_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl05_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl05_ctl01"}, null, null, $get("ctl00_body_ctl05_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl06__ClientState","CollapseControlID":"ctl00_body_ctl06_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl06_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl06_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl06_ctl01"}, null, null, $get("ctl00_body_ctl06_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl07__ClientState","CollapseControlID":"ctl00_body_ctl07_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl07_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl07_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl07_ctl00"}, null, null, $get("ctl00_body_ctl07_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl08__ClientState","CollapseControlID":"ctl00_body_ctl08_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl08_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl08_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl08_ctl01"}, null, null, $get("ctl00_body_ctl08_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl09__ClientState","CollapseControlID":"ctl00_body_ctl09_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl09_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl09_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl09_ctl01"}, null, null, $get("ctl00_body_ctl09_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl10__ClientState","CollapseControlID":"ctl00_body_ctl10_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl10_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl10_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl10_ctl00"}, null, null, $get("ctl00_body_ctl10_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl11__ClientState","CollapseControlID":"ctl00_body_ctl11_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl11_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl11_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl11_ctl01"}, null, null, $get("ctl00_body_ctl11_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl12__ClientState","CollapseControlID":"ctl00_body_ctl12_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl12_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl12_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl12_ctl01"}, null, null, $get("ctl00_body_ctl12_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl13__ClientState","CollapseControlID":"ctl00_body_ctl13_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl13_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl13_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl13_ctl00"}, null, null, $get("ctl00_body_ctl13_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl14__ClientState","CollapseControlID":"ctl00_body_ctl14_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl14_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl14_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl14_ctl01"}, null, null, $get("ctl00_body_ctl14_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl15__ClientState","CollapseControlID":"ctl00_body_ctl15_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl15_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl15_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl15_ctl01"}, null, null, $get("ctl00_body_ctl15_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl16__ClientState","CollapseControlID":"ctl00_body_ctl16_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl16_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl16_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl16_ctl00"}, null, null, $get("ctl00_body_ctl16_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl17__ClientState","CollapseControlID":"ctl00_body_ctl17_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl17_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl17_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl17_ctl01"}, null, null, $get("ctl00_body_ctl17_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl18__ClientState","CollapseControlID":"ctl00_body_ctl18_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl18_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl18_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl18_ctl01"}, null, null, $get("ctl00_body_ctl18_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl19__ClientState","CollapseControlID":"ctl00_body_ctl19_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl19_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl19_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl19_ctl00"}, null, null, $get("ctl00_body_ctl19_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl20__ClientState","CollapseControlID":"ctl00_body_ctl20_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl20_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl20_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl20_ctl01"}, null, null, $get("ctl00_body_ctl20_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl21__ClientState","CollapseControlID":"ctl00_body_ctl21_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl21_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl21_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl21_ctl01"}, null, null, $get("ctl00_body_ctl21_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl22__ClientState","CollapseControlID":"ctl00_body_ctl22_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl22_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl22_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl22_ctl00"}, null, null, $get("ctl00_body_ctl22_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl23__ClientState","CollapseControlID":"ctl00_body_ctl23_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl23_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl23_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl23_ctl01"}, null, null, $get("ctl00_body_ctl23_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl24__ClientState","CollapseControlID":"ctl00_body_ctl24_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl24_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl24_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl24_ctl01"}, null, null, $get("ctl00_body_ctl24_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl25__ClientState","CollapseControlID":"ctl00_body_ctl25_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl25_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl25_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl25_ctl00"}, null, null, $get("ctl00_body_ctl25_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl26__ClientState","CollapseControlID":"ctl00_body_ctl26_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl26_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl26_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl26_ctl01"}, null, null, $get("ctl00_body_ctl26_pbody"));
+});
+Sys.Application.add_init(function() {
+    $create(AjaxControlToolkit.CollapsiblePanelBehavior, {"ClientStateFieldID":"ctl00_body_ctl27__ClientState","CollapseControlID":"ctl00_body_ctl27_Image1","Collapsed":true,"CollapsedImage":"Images/icon-plus.png","CollapsedSize":0,"CollapsedText":"Show Sub-Categories...","ExpandControlID":"ctl00_body_ctl27_Image1","ExpandedImage":"Images/icon-minus.png","ExpandedText":"Hide Sub-Categories","ImageControlID":"ctl00_body_ctl27_Image1","TextLabelID":"Label1","id":"ctl00_body_ctl27_ctl01"}, null, null, $get("ctl00_body_ctl27_pbody"));
+});
+//]]>
+</script>
+</form>
+
+
+<div class="ui-dialog ui-widget ui-widget-content ui-corner-all" tabindex="-1" role="dialog" aria-labelledby="ui-dialog-title-dialogmessage" style="display: none; position: absolute; overflow: hidden; z-index: 1000; outline: 0px;"><div class="ui-dialog-titlebar ui-widget-header ui-corner-all ui-helper-clearfix" unselectable="on"><span class="ui-dialog-title" id="ui-dialog-title-dialogmessage" unselectable="on">Warning</span><a href="https://surplus.gov.ab.ca/OA/ItemsSearch.aspx?SI=1#" class="ui-dialog-titlebar-close ui-corner-all" role="button" unselectable="on"><span class="ui-icon ui-icon-closethick" unselectable="on">close</span></a></div><div id="dialogmessage" class="ui-dialog-content ui-widget-content"></div><div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix"><button type="button" class="ui-state-default ui-corner-all">Ok</button></div></div></body></html>

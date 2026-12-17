@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de subastas — Canadá</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#1d4ed8; --warn:#b42318; --ok:#067647; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  .wrap { max-width:1100px; margin:0 auto; padding:12px 16px; }
+  h1 { font-size:18px; margin:0 0 10px; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav button { border:1px solid var(--line); background:#fff; padding:6px 12px; border-radius:999px; cursor:pointer; font:inherit; }
+  nav button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .badge { background:var(--warn); color:#fff; border-radius:999px; padding:0 7px; font-size:12px; margin-left:4px; }
+  form.search { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  form.search input[type=search] { flex:1 1 260px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  select, .btn { padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; font:inherit; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .meta { color:var(--muted); font-size:13px; margin:10px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; display:flex; gap:12px; padding:12px; }
+  .card img { width:96px; height:96px; object-fit:cover; border-radius:6px; background:#eee; flex:none; }
+  .card .body { flex:1; min-width:0; }
+  .card a.title { color:var(--ink); font-weight:600; text-decoration:none; display:block; }
+  .card a.title:hover { text-decoration:underline; }
+  .price { font-size:17px; font-weight:700; margin-top:4px; }
+  .small { color:var(--muted); font-size:12.5px; }
+  .closing { font-size:13px; margin-top:4px; }
+  .closing.soon { color:var(--warn); font-weight:600; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px; }
+  .star { border:none; background:none; font-size:22px; cursor:pointer; color:#c4c7cf; padding:0; line-height:1; }
+  .star.on { color:#f5a524; }
+  .chg { font-size:12px; color:var(--accent); cursor:pointer; text-decoration:underline; background:none; border:none; padding:0; }
+  .list > div { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+  .list .unread { border-left:4px solid var(--accent); }
+  dialog { border:none; border-radius:12px; max-width:520px; width:92vw; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:4px 6px; border-bottom:1px solid var(--line); text-align:left; }
+  .empty { padding:40px; text-align:center; color:var(--muted); }
+  .src { display:inline-block; font-size:11px; border:1px solid var(--line); border-radius:4px; padding:0 5px; margin-right:4px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🔨 Buscador de subastas en Canadá <span class="small">— solo sitios sin depósito para ofertar</span></h1>
+  <nav>
+    <button data-tab="buscar" class="on">Buscar</button>
+    <button data-tab="favoritos">★ Favoritos</button>
+    <button data-tab="alertas">🔔 Alertas <span id="unread"></span></button>
+    <button data-tab="guardadas">Búsquedas guardadas</button>
+    <button data-tab="fuentes">Fuentes</button>
+  </nav>
+  <form class="search" id="f">
+    <input type="search" id="q" placeholder='Ej.: "Ford Explorer", "pickup", "laptop"…' autofocus>
+    <select id="sort" title="Ordenar">
+      <option value="closing">Cierra primero</option>
+      <option value="price_asc">Precio: menor a mayor</option>
+      <option value="price_desc">Precio: mayor a menor</option>
+      <option value="new">Más recientes</option>
+    </select>
+    <select id="source" title="Fuente"><option value="">Todas las fuentes</option></select>
+    <button class="btn primary">Buscar</button>
+    <button class="btn" type="button" id="save">🔔 Avisarme de nuevos</button>
+  </form>
+</div></header>
+
+<main class="wrap">
+  <div id="view"></div>
+</main>
+
+<dialog id="dlg"><div id="dlgBody"></div><p style="text-align:right"><button class="btn" onclick="dlg.close()">Cerrar</button></p></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const money = (n) => n == null ? '—' : n.toLocaleString('es-CA', { style: 'currency', currency: 'CAD' });
+const dateFmt = (iso) => iso ? new Date(iso).toLocaleString('es-CA', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRC = { gcsurplus: 'GCSurplus', alberta: 'Alberta' };
+let tab = 'buscar';
+
+function remaining(iso) {
+  if (!iso) return '';
+  let ms = new Date(iso) - Date.now();
+  if (ms <= 0) return 'cerrada';
+  const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+  const h = Math.floor(ms / 36e5); ms -= h * 36e5;
+  const m = Math.floor(ms / 6e4);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+}
+
+function card(it) {
+  const soon = it.closes_at && (new Date(it.closes_at) - Date.now()) < 864e5;
+  return `<div class="card">
+    ${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<img alt="">'}
+    <div class="body">
+      <a class="title" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+      <div class="small"><span class="src">${SRC[it.source] || it.source}</span>${esc(it.location || '')}</div>
+      <div class="price">${money(it.price)} <span class="small">${esc(it.price_label || '')}</span></div>
+      <div class="closing ${soon ? 'soon' : ''}">${it.active === 0 ? 'Terminada' : `Cierra: ${dateFmt(it.closes_at)} · quedan ${remaining(it.closes_at)}`}</div>
+      <div class="row">
+        <button class="chg" onclick="history_('${esc(it.id)}')">${it.price_changes ? `Precio cambió ${it.price_changes} vez/veces · ver historial` : 'Ver historial'}</button>
+        <button class="star ${it.favorite ? 'on' : ''}" title="Seguir" onclick="toggleFav('${esc(it.id)}', ${it.favorite})">★</button>
+      </div>
+    </div></div>`;
+}
+
+async function api(url, opts) { const r = await fetch(url, opts); return r.json(); }
+
+async function doSearch() {
+  const q = $('#q').value.trim();
+  const p = new URLSearchParams({ q, sort: $('#sort').value, source: $('#source').value });
+  history.replaceState(null, '', '?' + p);
+  const data = await api('/api/search?' + p);
+  $('#view').innerHTML = `<div class="meta">${data.count} subasta(s) activa(s)${q ? ` para “${esc(q)}”` : ''}${data.count > 300 ? ' — se muestran las primeras 300' : ''}</div>`
+    + (data.items.length ? `<div class="grid">${data.items.map(card).join('')}</div>` : '<div class="empty">No hay resultados. Prueba con otra palabra o guarda la búsqueda para que te avise cuando aparezca algo.</div>');
+}
+
+async function showFavs() {
+  const data = await api('/api/favorites');
+  $('#view').innerHTML = data.items.length ? `<div class="meta">Recibirás alertas si cambia el precio o la fecha, 24 h y 1 h antes del cierre, y cuando termine.</div><div class="grid">${data.items.map(card).join('')}</div>`
+    : '<div class="empty">Aún no sigues ninguna subasta. Pulsa ★ en un resultado para seguirla.</div>';
+}
+
+async function showAlerts() {
+  const data = await api('/api/notifications');
+  $('#view').innerHTML = `<div class="meta">${data.items.length} alerta(s) <button class="btn" onclick="markRead()">Marcar todas como leídas</button></div><div class="list">`
+    + (data.items.map((n) => `<div class="${n.read ? '' : 'unread'}"><div>${esc(n.message)}</div>
+      <div class="small">${dateFmt(n.created_at)} ${n.url ? `· <a href="${esc(n.url)}" target="_blank" rel="noopener">abrir subasta</a>` : ''}</div></div>`).join('') || '<div class="empty">Sin alertas por ahora.</div>') + '</div>';
+}
+
+async function showSaved() {
+  const rows = await api('/api/searches');
+  $('#view').innerHTML = '<div class="meta">Te avisamos cuando aparezca una subasta nueva que coincida.</div><div class="list">'
+    + (rows.map((s) => `<div class="row"><a href="#" onclick="runSaved('${esc(s.query)}');return false">${esc(s.query)}</a>
+      <button class="btn" onclick="delSaved(${s.id})">Quitar</button></div>`).join('') || '<div class="empty">No hay búsquedas guardadas. Busca algo y pulsa “Avisarme de nuevos”.</div>') + '</div>';
+}
+
+async function showSources() {
+  const s = await api('/api/status');
+  $('#view').innerHTML = `<div class="list">${s.sources.map((x) => `<div><b>${esc(x.name)}</b><br>
+    <span class="small">${x.active} subastas activas · última actualización: ${x.last ? dateFmt(x.last.finished_at || x.last.started_at) : 'nunca'}
+    ${x.last && x.last.error ? `<br><span style="color:var(--warn)">Error: ${esc(x.last.error)}</span>` : ''}</span></div>`).join('')}
+    <div>Correo de alertas: ${s.email ? '✅ configurado' : '❌ no configurado (las alertas solo aparecen aquí)'}</div></div>
+    <button class="btn primary" onclick="syncNow()">Actualizar ahora</button>`;
+}
+
+async function history_(id) {
+  const it = await api('/api/items/' + encodeURIComponent(id));
+  const pts = it.history.filter((h) => h.price != null);
+  let svg = '';
+  if (pts.length > 1) {
+    const xs = pts.map((p) => new Date(p.seen_at).getTime()), ys = pts.map((p) => p.price);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (x) => 10 + (x1 === x0 ? 0 : (x - x0) / (x1 - x0) * 460), Y = (y) => 110 - (y1 === y0 ? 50 : (y - y0) / (y1 - y0) * 100);
+    svg = `<svg viewBox="0 0 480 120" width="100%"><polyline fill="none" stroke="#1d4ed8" stroke-width="2" points="${pts.map((p, i) => `${X(xs[i])},${Y(ys[i])}`).join(' ')}"/>${pts.map((p, i) => `<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="3" fill="#1d4ed8"/>`).join('')}</svg>`;
+  }
+  $('#dlgBody').innerHTML = `<h3>${esc(it.title)}</h3>${svg}<table><tr><th>Fecha</th><th>Precio</th><th></th></tr>
+    ${it.history.map((h) => `<tr><td>${dateFmt(h.seen_at)}</td><td>${money(h.price)}</td><td class="small">${esc(h.price_label || '')}</td></tr>`).join('')}</table>
+    <p class="small">Se guarda un punto cada vez que el precio cambia (se revisa cada 30 min).</p>`;
+  $('#dlg').showModal();
+}
+
+async function toggleFav(id, on) {
+  await fetch('/api/favorites/' + encodeURIComponent(id), { method: on ? 'DELETE' : 'POST' });
+  render();
+}
+async function markRead() { await fetch('/api/notifications/read', { method: 'POST' }); render(); refreshBadge(); }
+async function delSaved(id) { await fetch('/api/searches/' + id, { method: 'DELETE' }); render(); }
+function runSaved(q) { $('#q').value = q; setTab('buscar'); }
+async function syncNow() { await fetch('/api/sync', { method: 'POST' }); alertMsg('Actualizando… vuelve en unos minutos.'); }
+function alertMsg(t) { $('#view').insertAdjacentHTML('afterbegin', `<div class="meta" style="color:var(--ok)">${esc(t)}</div>`); }
+
+async function refreshBadge() {
+  const n = await api('/api/notifications');
+  $('#unread').innerHTML = n.unread ? `<span class="badge">${n.unread}</span>` : '';
+}
+
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  render();
+}
+function render() {
+  ({ buscar: doSearch, favoritos: showFavs, alertas: showAlerts, guardadas: showSaved, fuentes: showSources })[tab]();
+}
+
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => setTab(b.dataset.tab));
+$('#f').onsubmit = (e) => { e.preventDefault(); setTab('buscar'); };
+$('#sort').onchange = $('#source').onchange = () => setTab('buscar');
+$('#save').onclick = async () => {
+  const q = $('#q').value.trim();
+  if (!q) return alertMsg('Escribe primero lo que buscas.');
+  await api('/api/searches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: q }) });
+  alertMsg(`Listo: te avisaremos cuando aparezca algo nuevo para “${q}”.`);
+};
+
+(async () => {
+  const s = await api('/api/status');
+  s.sources.forEach((x) => $('#source').insertAdjacentHTML('beforeend', `<option value="${esc(x.id)}">${esc(x.name)}</option>`));
+  const p = new URLSearchParams(location.search);
+  if (p.get('q')) $('#q').value = p.get('q');
+  if (p.get('sort')) $('#sort').value = p.get('sort');
+  render(); refreshBadge();
+  setInterval(refreshBadge, 60e3);
+})();
+</script>
+</body>
+</html>
